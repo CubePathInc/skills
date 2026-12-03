@@ -169,7 +169,8 @@ empty `--cache-tag-header ""` to turn tag purges off.
 | `firewall_asn` | `{"block_asns": [13335, 15169]}` (client AS numbers, 1 to 4294967295; blocks only, no allow list) |
 | `firewall_ua` | `{"block_patterns": ["BadBot*"]}` |
 | `js_challenge` | `{"enabled": true}` |
-| `rate_limit` | `{"requests": 100, "period": 60, "by": "ip"}` (`period` 1, 10 or 60; `by` `ip` or `ip_path`) |
+| `rate_limit` | `{"requests": 100, "period": 60, "by": "ip"}` (`period` 1, 10, 60, 300, 600 or 3600; `by` `ip`, `ip_path`, `net`, `asn`, `country`, `ja4`, `header`, `cookie` or `query`; see "Actions, JA4 and rate limits" below) |
+| `bypass` | `{"skip": ["bot_protection", "reputation"]}` with a narrow `--match` (see "Bot protection and security level") |
 | `limit_connections` | `{"max_connections": 20}` (concurrent requests per IP) |
 | `limit_bandwidth` | `{"max_kbytes_per_sec": 5000}` (per IP, 10 s average; over it gets 429) |
 | `limit_download_speed` | `{"speed": 2000}` (kB/s per response) |
@@ -185,6 +186,89 @@ empty `--cache-tag-header ""` to turn tag purges off.
   wins. In `allow_countries`, `XX` is a client of no known country, blocked
   unless `XX` is listed. An IPv6 client is not on a list of IPv4 addresses.
   Confirm an allow list with the user: it blocks everyone else.
+
+### Firewall actions, JA4 and rate limits
+
+Firewall rules (`firewall_ip`, `firewall_country`, `firewall_asn`, `firewall_ua`)
+take an `action` next to their lists: `block` (default, a 403), `challenge` (the
+JavaScript challenge) or `allow` (let the match through; not for `firewall_ua`).
+
+```bash
+cubecli cdn waf create <zone_uuid> --name "Challenge a network" --type firewall_asn \
+  --action '{"block_asns": [64500], "action": "challenge"}'
+```
+
+- `allow` needs a non empty `block_*` list and an empty `allow_*` list, and is
+  refused while Token Auth is on.
+- **A challenge answers HTTP 503 to clients that cannot run JavaScript** (APIs,
+  mobile apps, webhooks, `curl`). Before using `challenge` on a zone that serves
+  such clients, exclude them (see "Bot protection and security level").
+- `--match '{"ja4": ["t13d1516h2_8daaf6152771_02713d6af862"]}'` matches TLS
+  client fingerprints (1 to 100, lowercase). **A fingerprint is shared by every
+  client built on the same TLS library, often millions of browsers.** Use it
+  against a tool seen in `cdn metrics top-ja4`, together with a path or a rate
+  limit, never alone to block "a user".
+- `rate_limit` fields: `requests`, `period`, `by` (`header`, `cookie` and `query`
+  also need `by_name`), `count_status` (count only these status codes, for
+  example `[401, 403]` for failed logins), `action` (`block` or `challenge`) and
+  `mitigation_timeout` (0, or 60 to 86400 s of block after the limit is hit; 0
+  with `challenge`). Old rules with only `requests`, `period` and `by ip` keep
+  working. A `challenge` limit stops limiting a client once it has a pass:
+  for APIs prefer `block` with `mitigation_timeout`.
+
+```bash
+cubecli cdn waf create <zone_uuid> --name "Login failures" --type rate_limit \
+  --action '{"requests": 10, "period": 60, "by": "ip", "count_status": [401, 403], "action": "block", "mitigation_timeout": 600}' \
+  --match '{"path_pattern": "/login"}'
+```
+
+### Bot protection and security level
+
+```bash
+cubecli cdn bot-protection <zone_uuid> --mode log                          # off | log | challenge | block
+cubecli cdn bot-protection <zone_uuid> --mode challenge --ai-crawlers block # allow | block the known AI crawlers
+cubecli cdn security-level <zone_uuid> --level low                         # off | low | medium | high
+cubecli cdn security-top <zone_uuid> --by reason --minutes 1440 --json     # reason|rule|ip|asn|country|path|user_agent|pop|ja4
+cubecli cdn events <zone_uuid> --action monitored --json                   # what log mode would have acted on
+cubecli cdn metrics top-ja4 <zone_uuid> --json
+```
+
+- Bot protection spots tools and headless browsers by their request headers.
+  Verified search engine and monitoring crawlers are never touched. `log` only
+  records what it would do: start there.
+- The security level applies shared IP lists: `low` refuses FireHOL level 1
+  addresses, `medium` also challenges Tor exit nodes and repeat offenders,
+  `high` also challenges hosting networks. Under attack is not a level: it has
+  its own switch.
+- **The challenge returns HTTP 503 to clients without JavaScript (APIs, apps,
+  webhooks, `curl`).** Before moving to `challenge` or `block`, or to a
+  `medium`/`high` level, check `cdn events --action monitored` and `security-top`
+  for legitimate clients, then except them with a bypass rule that has a narrow
+  `--match` (not empty, not only a host, not `/*`):
+
+  ```bash
+  cubecli cdn waf create <zone_uuid> --name "API without challenges" --type bypass \
+    --action '{"skip": ["bot_protection", "reputation"]}' --match '{"path_pattern": "/api/*"}'
+  ```
+
+  `skip` takes any of `under_attack`, `managed_waf`, `rate_limit`,
+  `bot_protection` and `reputation`. Firewall rules still apply to bypassed
+  requests. Ask the user before turning on `challenge`, `block` or a level
+  above `low` in production.
+- The features may be off for the account: the API answers 422 and says so.
+  `ip`, `user_agent` and `ja4` breakdowns need the permission to see visitor data.
+
+### Cache limits (read only)
+
+```bash
+cubecli cdn cache limits <zone_uuid> --json
+```
+
+CubePath can cap a zone's cache: largest object, smallest cache rule TTL, number
+of cache rules, cache key detail, grace and stale-if-error, purges per hour,
+disk quota and analytics days. `null` means no limit. You cannot change them; a
+request over a limit fails with a `cdn_cache_limit:<name>` error that names it.
+Lower the request (for example a shorter `grace`) or ask CubePath support.
 
 ### Metrics
 
@@ -232,7 +316,8 @@ cubecli cdn events <zone_uuid> --country ES --path-prefix /admin --all --json
 
 - Events are kept for 30 days and start the day the feature was enabled; there
   is no history before that. Only the path is stored, never the query string.
-- Challenged requests only appear with `--action challenged`.
+- Challenged and monitored requests only appear with `--action challenged` and
+  `--action monitored`.
 - Visitor IPs are personal data of the zone's end users. Only members with the
   permission to see them get `client_ip` and `user_agent`; for the others both
   are null. Do not copy visitor IPs into tickets, chats or files unless the user
