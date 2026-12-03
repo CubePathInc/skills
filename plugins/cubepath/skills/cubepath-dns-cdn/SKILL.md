@@ -73,16 +73,9 @@ cubecli cdn zone update <zone_uuid> --domain cdn.example.com
 
 Origins: `--url` (full URL) or `--address` + `--port` + `--protocol`. Several
 origins balance by `--weight`/`--priority`; `--backup` marks a fallback.
-The health check is a TCP connect by default, so it does not request any path.
-An HTTP check is opt-in: `--health-type http --health-path /ping --health-expect 200`
-(also `--health-method HEAD`, `--health-interval`, `--health-threshold`). Pick a
-path that answers 2xx/3xx without cookies, because the edge sends no session.
-An HTTP check that fails takes the origin out, and if it is the only origin of
-the zone the zone answers 503. All the origins of a zone share one check, the
-one of the first origin by priority with its check enabled; the check flags of
-the others are stored and do not apply. `--no-health-check` turns it off. While another
-origin of the zone has its check on, the nodes still check this one too; when none has
-it on, `cubecli cdn origin list` shows `not checked` (the API says `unknown`).
+The origin health check requests `/health` by default; change it with
+`--health-path` or turn it off with `--no-health-check`. Pick a path that answers
+2xx/3xx without cookies, because the edge sends no session.
 
 An Object Storage bucket can be an origin too: `cubecli cdn origin create
 <zone_uuid> --name photos --bucket photos` (name or uuid, no address flags).
@@ -147,16 +140,8 @@ Cache rule options:
 
 ```bash
 cubecli cdn cache purge <zone_uuid> /assets/app.css "/images/*"     # paths
-cubecli cdn cache purge <zone_uuid> --tag news --tag product-42      # cache tags
-cubecli cdn cache purge <zone_uuid> --host www.example.com           # one hostname
 cubecli cdn cache purge <zone_uuid> --everything
-cubecli cdn zone update <zone_uuid> --cache-tag-header Cache-Tag     # tag purges: the origin header with the tags
-cubecli cdn zone update <zone_uuid> --compression                    # Brotli, Zstandard or gzip for text; off by default (no edge compression at all, gzip included, until it is on)
 ```
-
-Purge by tag needs the zone's cache tag header; files cached before it was set
-have no tags, so purge everything once after setting or renaming it. Pass an
-empty `--cache-tag-header ""` to turn tag purges off.
 
 ### WAF and limits
 

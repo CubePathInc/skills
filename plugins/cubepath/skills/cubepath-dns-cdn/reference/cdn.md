@@ -54,26 +54,20 @@ Examples:
 
 ## `cubecli cdn cache purge`
 
-Purge paths, path prefixes, cache tags, hostnames or the whole cache of a zone
+Purge paths, path prefixes or the whole cache of a zone
 
-Purge cached content on every edge location. Give exactly one of:
-up to 100 paths starting with "/", the URL your visitors use even if a url_rewrite rule changes it (a trailing "*" purges every URL under a prefix),
---tag (up to 30 cache tags, needs the zone's cache tag header), --host (one or two
-of the zone's hostnames) or --everything. Without --host, both the system and the
-custom domain are purged.
+Purge cached content on every edge location. Give up to 100 paths
+starting with "/"; a trailing "*" purges every URL under a prefix. --everything
+purges the whole zone. Both the system and the custom domain are purged.
 
 Usage: `cubecli cdn cache purge <zone_uuid> [path...] [flags]`
 
 - `--everything`: Purge the whole cache of the zone
-- `--host stringSlice`: Purge the objects cached for this hostname of the zone (up to 2)
-- `--tag stringSlice`: Purge the objects with this cache tag (repeat or comma separate, up to 30)
 
 Examples:
 
 ```
   cubecli cdn cache purge <zone_uuid> /assets/app.css "/images/*"
-  cubecli cdn cache purge <zone_uuid> --tag news --tag product-42
-  cubecli cdn cache purge <zone_uuid> --host www.example.com
   cubecli cdn cache purge <zone_uuid> --everything
 ```
 
@@ -275,22 +269,12 @@ one of your Object Storage buckets (--bucket): the CDN then reads the bucket wit
 read-only key it manages, and deleting the origin disconnects the bucket. A bucket
 can be the origin of one zone at a time.
 
-The health check is a TCP connect by default. --health-type http makes the edge request
---health-path and take the origin out when the answer is not one of --health-expect (if it
-is the only origin of the zone, the zone answers 503). All the origins of a zone share one
-check: the one of the first origin by priority that has its check enabled.
-
 Usage: `cubecli cdn origin create <zone_uuid> [flags]`
 
 - `--backup`: Mark origin as backup
 - `--base-path string`: Base path for the origin
 - `--bucket string`: Object Storage bucket (name or uuid) to serve through this zone
-- `--health-expect string`: Statuses or classes an http health check accepts, up to 8 separated by spaces (default "2xx 3xx"), e.g. "200 301"
-- `--health-interval int`: Seconds between health checks from each edge node, 5 to 300 (default 10)
-- `--health-method string`: Method of an http health check: GET (default) or HEAD
 - `--health-path string`: Health check path (default /health)
-- `--health-threshold int`: Results in a row that change the health status, 1 to 10 (default 3)
-- `--health-type string`: Health check type: tcp (default) or http
 - `--host-header string`: Host header override
 - `--no-health-check`: Disable health checks
 - `--no-verify-ssl`: Disable SSL verification
@@ -306,7 +290,6 @@ Examples:
 
 ```
   cubecli cdn origin create <zone_uuid> --name web --url https://origin.example.com
-  cubecli cdn origin create <zone_uuid> --name web --url https://origin.example.com --health-type http --health-path /ping --health-expect 200
   cubecli cdn origin create <zone_uuid> --name photos --bucket photos
 ```
 
@@ -334,11 +317,6 @@ Update a CDN origin
 Usage: `cubecli cdn origin update <zone_uuid> <origin_uuid> [flags]`
 
 - `--base-path string`: New base path
-- `--health-expect string`: Statuses or classes an http health check accepts, up to 8 separated by spaces (default "2xx 3xx"), e.g. "200 301"
-- `--health-interval int`: Seconds between health checks from each edge node, 5 to 300 (default 10)
-- `--health-method string`: Method of an http health check: GET (default) or HEAD
-- `--health-threshold int`: Results in a row that change the health status, 1 to 10 (default 3)
-- `--health-type string`: Health check type: tcp (default) or http
 - `--host-header string`: New host header override
 - `--priority int`: New priority
 - `--protocol string`: New protocol
@@ -357,14 +335,6 @@ Usage: `cubecli cdn plan list`
 
 Create a new CDN rule
 
-Create an edge rule. --action is a JSON object that depends on --type:
-  cache         {"ttl": 3600, "browser_ttl": 600} plus optional "cache_everything" (also cache HTML,
-                JSON and XML), "grace", "stale_if_error" and "status_ttl" ({"404": 60})
-  cache_key     {"query": "none"} (all, none, allow or strip, with "query_params"), "vary_device"
-                and "vary_headers". Adding, changing or removing one empties the cache of the zone.
-  url_rewrite   {"path": {"mode": "prefix", "from": "/old/", "to": "/new/"}, "strip_query": ["utm_*"],
-                "set_query": {"src": "cdn"}}. The origin gets the rewritten URL and so does the cache.
-
 Usage: `cubecli cdn rule create <zone_uuid> [flags]`
 
 - `--disabled`: Create rule in disabled state
@@ -372,15 +342,7 @@ Usage: `cubecli cdn rule create <zone_uuid> [flags]`
 - `-m, --match string`: Match conditions (JSON string)
 - `-n, --name string`: Name of the rule (required)
 - `-p, --priority int`: Rule priority (default 100)
-- `-t, --type string`: Rule type (cache, cache_key, cache_bypass, url_rewrite, redirect, header_request, header_response) (required)
-
-Examples:
-
-```
-  cubecli cdn rule create <zone_uuid> --name key --type cache_key --action '{"query":"none"}'
-  cubecli cdn rule create <zone_uuid> --name old --type url_rewrite \
-    --action '{"path":{"mode":"prefix","from":"/old/","to":"/new/"}}'
-```
+- `-t, --type string`: Rule type (cache, cache_bypass, redirect, header_request, header_response) (required)
 
 ## `cubecli cdn rule delete`
 
@@ -580,12 +542,10 @@ It needs --match with conditions that narrow the traffic: not empty, not only a
 host and not the path /*. A zone holds up to 20 enabled bypass rules. Firewall
 rules (IP, country, ASN, user agent) still apply to bypassed requests.
 
-In a firewall_ip or firewall_country rule, allow_ips and allow_countries mean only these: when the list is not empty, a client that is not on it gets a 403, and block_ips and block_countries win over the allow lists. In allow_countries, XX is a client of no known country (blocked unless XX is listed). An IPv6 client is not on a list of IPv4 addresses.
-
 Usage: `cubecli cdn waf create <zone_uuid> [flags]`
 
 - `--disabled`: Create rule in disabled state
-- `-a, --action string`: Action configuration (JSON string); allow_ips and allow_countries mean only these (required)
+- `-a, --action string`: Action configuration (JSON string) (required)
 - `-m, --match string`: Match conditions (JSON string)
 - `-n, --name string`: Name of the WAF rule (required)
 - `-p, --priority int`: Rule priority (default 100)
@@ -697,11 +657,9 @@ Update a CDN zone
 Usage: `cubecli cdn zone update <zone_uuid> [flags]`
 
 - `--always-https`: Redirect plain HTTP requests to HTTPS (--always-https=false to turn it off)
-- `--cache-tag-header string`: Origin response header that carries the cache tags (empty turns tag purges off)
 - `--certificate string`: SSL certificate
 - `--challenge-difficulty int`: Proof-of-work difficulty of the JS challenge, 12 to 20
 - `--challenge-ttl int`: Minutes a visitor that solved the JS challenge is not asked again, 10 to 1440
-- `--compression`: Compress text responses at the edge; off by default, with it off nothing is compressed, gzip included (--compression=false to turn it off)
 - `--hsts-include-subdomains`: HSTS also applies to every subdomain
 - `--hsts-max-age int`: HSTS max-age in seconds, 300 to 63072000
 - `--hsts-preload`: Mark the host for browser preload lists (needs --hsts-include-subdomains and a max-age of at least 31536000; hard to undo)
