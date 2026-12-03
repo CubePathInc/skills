@@ -9,7 +9,7 @@ Add a new profile and log it in (browser login, or --token)
 Usage: `cubecli profile add <name> [flags]`
 
 - `--api-url string`: Override API URL for this profile
-- `--no-browser`: Print the login URL instead of opening a browser
+- `--no-browser`: Print the login URL instead of opening a browser (automatic over SSH or without a desktop)
 - `--token`: Store an API token instead of logging in with the browser
 - `-f, --force`: Replace profile without confirmation if it already exists
 

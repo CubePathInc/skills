@@ -19,6 +19,7 @@ Generated from the cubecli command tree with `cubecli docs markdown`. Do not edi
 - `ddos-attack`: Manage DDoS attack information
 - `ddos-mitigation`: Manage DDoS protection of Premium floating IPs
 - `dns`: Manage DNS zones and records
+- `feedback`: Send feedback to CubePath
 - `firewall`: Manage VPS firewall groups
 - `floating-ip`: Manage floating IPs
 - `kubernetes`: Manage Kubernetes clusters
