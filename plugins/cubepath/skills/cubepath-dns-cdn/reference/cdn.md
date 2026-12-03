@@ -658,8 +658,8 @@ Usage: `cubecli cdn zone update <zone_uuid> [flags]`
 
 - `--always-https`: Redirect plain HTTP requests to HTTPS (--always-https=false to turn it off)
 - `--certificate string`: SSL certificate
-- `--challenge-difficulty int`: Proof-of-work difficulty of the JS challenge, 12 to 20
-- `--challenge-ttl int`: Minutes a visitor that solved the JS challenge is not asked again, 10 to 1440
+- `--challenge-difficulty int`: Proof-of-work difficulty of the JS challenge, 12 to 22
+- `--challenge-ttl int`: Minutes a visitor that solved the JS challenge is not asked again, 5 to 1440
 - `--hsts-include-subdomains`: HSTS also applies to every subdomain
 - `--hsts-max-age int`: HSTS max-age in seconds, 300 to 63072000
 - `--hsts-preload`: Mark the host for browser preload lists (needs --hsts-include-subdomains and a max-age of at least 31536000; hard to undo)
