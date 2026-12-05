@@ -65,6 +65,37 @@ Only available once the cluster is `active` or `degraded`. The kubeconfig is a
 credential: write it to a file with restrictive permissions, never print it
 into the conversation, and do not overwrite `~/.kube/config` without asking.
 
+Each kubeconfig lasts 1 year. CubePath renews it automatically 30 days before
+it expires and emails the organization so the new one can be downloaded; the old
+one keeps working until its own date. After a renewal, download it again and
+update every tool, CI job and GitOps controller that holds a copy.
+
+### Regenerate the kubeconfig
+
+Regenerating issues a new kubeconfig and revokes the previous one within
+seconds. Do it when a kubeconfig leaked or when someone who had it leaves the
+team, and only when the user asks: everything that uses the old file (local
+tools, CI, GitOps controllers such as Argo CD or Flux, other people's machines)
+stops working until it gets the new one, so tell the user to expect that and
+have them confirm first. The organization's owners, admins and members get a
+security email.
+
+The user can do it from the cluster page of the dashboard (button in the
+cluster header). The same action is the API call
+`POST /kubernetes/<cluster_uuid>/kubeconfig/regenerate` (202 with
+`base_generation`); a second regeneration is refused with 429 for 10 minutes
+(`Retry-After`) and with 409 while another task runs on the cluster. The
+`credential` block of `GET /kubernetes/<cluster_uuid>` shows when it is done:
+`regenerating` is false and `generation` is greater than `base_generation`.
+Then download it again with `cubecli kubernetes kubeconfig` and replace the
+copies. A kubeconfig downloaded before 2026-12-05 cannot be revoked this way; it
+stays valid until the date the dashboard shows (`legacy_valid_until`), and
+regenerating only gives the user a new one.
+
+A `cubecli kubernetes kubeconfig regenerate <cluster_uuid>` command is coming in
+the next cubecli release; until you have it, the command does not exist, so
+use the dashboard or the API.
+
 ## Node pools
 
 ```bash
