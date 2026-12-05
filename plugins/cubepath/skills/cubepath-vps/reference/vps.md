@@ -74,10 +74,10 @@ Usage: `cubecli vps change-password <vps_id> [flags]`
 
 ## `cubecli vps console`
 
-Open a VNC console session (valid for 5 minutes)
+Open a console session (valid for 5 minutes)
 
-Open a VNC console session on a running VPS. Connect a noVNC client to the
-WebSocket URL and use the ticket as the VNC password within 5 minutes.
+Open a console session on a running VPS. Use the console from the CubePath
+panel (my.cubepath.com).
 
 Usage: `cubecli vps console <vps_id>`
 
