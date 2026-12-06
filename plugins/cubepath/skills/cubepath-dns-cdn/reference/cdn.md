@@ -2,12 +2,62 @@
 
 Manage CDN zones and distribution
 
+## `cubecli cdn bot-protection`
+
+Set the bot protection mode and the AI crawler policy of a zone
+
+Bot protection spots automated clients by their request fingerprint (tool user
+agents, headless browsers, missing browser headers). Verified search engine
+and monitoring crawlers are never touched.
+
+Modes:
+  off        nothing is done (default)
+  log        requests that would be acted on are only recorded (see "cdn events --action monitored")
+  challenge  suspicious requests get the JavaScript challenge
+  block      suspicious requests are refused
+
+The challenge answers HTTP 503 to clients that cannot run JavaScript (APIs,
+mobile apps, webhooks). Try "log" first and except those requests with a WAF
+rule of type bypass and {"skip": ["bot_protection"]}.
+
+--ai-crawlers block refuses the known AI training and scraping crawlers.
+
+Usage: `cubecli cdn bot-protection <zone_uuid> [flags]`
+
+- `--ai-crawlers string`: allow or block the known AI crawlers
+- `--mode string`: off, log, challenge or block
+
+Examples:
+
+```
+  cubecli cdn bot-protection <zone_uuid> --mode log
+  cubecli cdn bot-protection <zone_uuid> --mode challenge --ai-crawlers block
+  cubecli cdn bot-protection <zone_uuid> --mode off
+```
+
+## `cubecli cdn cache limits`
+
+Show the cache limits of a zone (read only)
+
+Show the limits that apply to the cache of a zone and how much of them is used.
+"no limit" means nothing is capped. The limits are set by CubePath; a request
+that exceeds one is refused with a cdn_cache_limit error that names it.
+
+Usage: `cubecli cdn cache limits <zone_uuid>`
+
+Examples:
+
+```
+  cubecli cdn cache limits <zone_uuid>
+  cubecli cdn cache limits <zone_uuid> --json
+```
+
 ## `cubecli cdn cache purge`
 
 Purge paths, path prefixes, cache tags, hostnames or the whole cache of a zone
 
 Purge cached content on every edge location. Give exactly one of:
-up to 100 paths starting with "/" (a trailing "*" purges every URL under a prefix),
+up to 100 paths starting with "/", the URL your visitors use even if a url_rewrite rule changes it (a trailing "*" purges every URL under a prefix),
 --tag (up to 30 cache tags, needs the zone's cache tag header), --host (one or two
 of the zone's hostnames) or --everything. Without --host, both the system and the
 custom domain are purged.
@@ -47,7 +97,7 @@ others the IP column is "-".
 
 Usage: `cubecli cdn events <zone_uuid> [flags]`
 
-- `--action string`: blocked, rate_limited or challenged (challenged is left out by default)
+- `--action string`: blocked, rate_limited, challenged or monitored (challenged and monitored are left out by default; monitored = would have been acted on, bot protection log mode and monitor rules)
 - `--all`: Follow the cursor and print up to 20 pages
 - `--asn int`: Autonomous system number
 - `--client-ip string`: Visitor IP (needs the permission to see visitor IPs)
@@ -153,6 +203,26 @@ Usage: `cubecli cdn metrics top-countries <zone_uuid> [flags]`
 
 - `-l, --limit int`: Maximum number of results (default 20)
 - `-m, --minutes int`: Time range in minutes (default 60)
+
+## `cubecli cdn metrics top-ja4`
+
+Show top TLS client fingerprints (JA4) by requests
+
+Show the most frequent JA4 TLS client fingerprints with a sample user agent.
+Needs the permission to see visitor data. A JA4 fingerprint is shared by every
+client built on the same TLS library, often millions of browsers: use it to
+spot a tool, not to identify one visitor.
+
+Usage: `cubecli cdn metrics top-ja4 <zone_uuid> [flags]`
+
+- `-l, --limit int`: Maximum number of results (default 20)
+- `-m, --minutes int`: Time range in minutes (default 60)
+
+Examples:
+
+```
+  cubecli cdn metrics top-ja4 <zone_uuid> --minutes 1440 --limit 10
+```
 
 ## `cubecli cdn metrics top-urls`
 
@@ -343,6 +413,52 @@ Usage: `cubecli cdn rule update <zone_uuid> <rule_uuid> [flags]`
 - `-n, --name string`: New name for the rule
 - `-p, --priority int`: New priority
 
+## `cubecli cdn security-level`
+
+Set the security level (IP reputation) of a zone
+
+The security level applies shared reputation lists to the zone:
+  off     nothing (default)
+  low     refuse IPs on the FireHOL level 1 list
+  medium  low, plus a challenge for Tor exit nodes and repeat offenders
+  high    medium, plus a challenge for hosting networks (verified crawlers excepted)
+
+A challenge answers HTTP 503 to clients that cannot run JavaScript (APIs, apps,
+webhooks). Except them with a WAF rule of type bypass and {"skip": ["reputation"]}.
+The under attack mode is not a level: use "cdn under-attack".
+
+Usage: `cubecli cdn security-level <zone_uuid> [flags]`
+
+- `--level string`: off, low, medium or high (required)
+
+Examples:
+
+```
+  cubecli cdn security-level <zone_uuid> --level low
+  cubecli cdn security-level <zone_uuid> --level off
+```
+
+## `cubecli cdn security-top`
+
+Rank the security events of a zone by reason, rule, IP, ASN, country, path, user agent, PoP or JA4
+
+Count the blocked, challenged, monitored and rate limited requests of a zone
+grouped by one dimension. Events are kept for 30 days. Grouping by ip,
+user_agent or ja4 needs the permission to see visitor data.
+
+Usage: `cubecli cdn security-top <zone_uuid> [flags]`
+
+- `--by string`: Group by: reason, rule, ip, asn, country, path, user_agent, pop, ja4 (default reason)
+- `-l, --limit int`: Rows to return (1 to 100) (default 20)
+- `-m, --minutes int`: Time range in minutes (1 to 43200) (default 60)
+
+Examples:
+
+```
+  cubecli cdn security-top <zone_uuid> --by reason --minutes 1440
+  cubecli cdn security-top <zone_uuid> --by asn --limit 10 --json
+```
+
 ## `cubecli cdn token-auth disable`
 
 Turn Token Auth off (the secret is kept)
@@ -380,15 +496,95 @@ Examples:
   cubecli cdn token-auth sign-url <zone_uuid> /videos/clip.mp4 --expires-in 3600
 ```
 
+## `cubecli cdn under-attack off`
+
+Turn the under attack mode off
+
+Usage: `cubecli cdn under-attack off <zone_uuid>`
+
+Examples:
+
+```
+  cubecli cdn under-attack off <zone_uuid>
+```
+
+## `cubecli cdn under-attack on`
+
+Turn the under attack mode on, with an optional end
+
+Turn the under attack mode on. Without --duration it stays on until you run
+"under-attack off". With --duration (5m to 24h) it turns itself off when it expires.
+
+Requests that must not be challenged (APIs, webhooks, health checks) are
+excepted with a WAF rule of type bypass, not with a flag here:
+  cubecli cdn waf create <zone_uuid> --type bypass ...
+
+Usage: `cubecli cdn under-attack on <zone_uuid> [flags]`
+
+- `--duration duration`: How long the mode stays on, 5m to 24h (for example 30m). Default: until turned off (default 0s)
+- `--level int`: Challenge level: 2 or 3 (default 2)
+
+Examples:
+
+```
+  cubecli cdn under-attack on <zone_uuid>
+  cubecli cdn under-attack on <zone_uuid> --duration 2h --level 3
+```
+
+## `cubecli cdn under-attack status`
+
+Show whether the under attack mode is on
+
+Usage: `cubecli cdn under-attack status <zone_uuid>`
+
+Examples:
+
+```
+  cubecli cdn under-attack status <zone_uuid> --json
+```
+
 ## `cubecli cdn waf create`
 
 Create a new WAF rule
 
-Create a WAF rule. In a firewall_ip or firewall_country rule, allow_ips and
-allow_countries mean only these: when the list is not empty, a client that is not on it
-gets a 403, and block_ips and block_countries win over the allow lists. In allow_countries,
-XX is a client of no known country (blocked unless XX is listed). An IPv6 client is not on a
+Create a WAF rule. Types: firewall_ip, firewall_country, firewall_asn, firewall_ua,
+rate_limit, js_challenge, limit_download_speed, limit_connections,
+limit_bandwidth and bypass.
+
+Firewall rules take an action in --action: "block" (default), "challenge" (the
+JavaScript challenge) or "allow" (let the match through; not for firewall_ua):
+  --action '{"block_ips": ["198.51.100.0/24"], "action": "challenge"}'
+A challenge answers HTTP 503 to clients that cannot run JavaScript (APIs, apps,
+webhooks): except them with a bypass rule.
+
+In a firewall_ip or firewall_country rule, allow_ips and allow_countries mean only
+these: when the list is not empty, a client that is not on it gets a 403, and
+block_ips and block_countries win over the allow lists. In allow_countries, XX is a
+client of no known country (blocked unless XX is listed). An IPv6 client is not on a
 list of IPv4 addresses.
+
+Match conditions (--match) narrow any rule. They include path_pattern, ip_range,
+and ja4, a list of up to 100 JA4 TLS fingerprints (lowercase). One fingerprint is
+shared by every client built on the same TLS library, often millions of browsers:
+use it to target a tool, never alone to block "a user":
+  --match '{"ja4": ["t13d1516h2_8daaf6152771_02713d6af862"]}'
+
+rate_limit takes requests, period (1, 10, 60, 300, 600 or 3600 s), by (ip,
+ip_path, net, asn, country, ja4, header, cookie or query; header, cookie and query
+also need by_name), count_status (only count these status codes, for example
+[401, 403]), action (block or challenge) and mitigation_timeout (0, or 60 to
+86400 s of block after the limit is hit; 0 with challenge):
+  --action '{"requests": 20, "period": 60, "by": "ja4", "count_status": [401, 403], "action": "block", "mitigation_timeout": 600}'
+
+js_challenge also takes optional difficulty (12 to 22) and ttl (300 to 86400 s).
+
+A bypass rule lets the requests it matches skip protections. Its action lists
+what to skip, any of under_attack, managed_waf, rate_limit, bot_protection and
+reputation:
+  --action '{"skip": ["under_attack"]}'
+It needs --match with conditions that narrow the traffic: not empty, not only a
+host and not the path /*. A zone holds up to 20 enabled bypass rules. Firewall
+rules (IP, country, ASN, user agent) still apply to bypassed requests.
 
 Usage: `cubecli cdn waf create <zone_uuid> [flags]`
 
@@ -397,12 +593,22 @@ Usage: `cubecli cdn waf create <zone_uuid> [flags]`
 - `-m, --match string`: Match conditions (JSON string)
 - `-n, --name string`: Name of the WAF rule (required)
 - `-p, --priority int`: Rule priority (default 100)
-- `-t, --type string`: WAF rule type (required)
+- `-t, --type string`: WAF rule type (firewall_ip, firewall_country, firewall_asn, firewall_ua, rate_limit, js_challenge, limit_download_speed, limit_connections, limit_bandwidth, bypass) (required)
 
 Examples:
 
 ```
   cubecli cdn waf create <zone_uuid> --name eu-only --type firewall_country --action '{"allow_countries":["ES","FR","XX"]}'
+  cubecli cdn waf create <zone_uuid> --name "API under attack" --type bypass \
+    --action '{"skip": ["under_attack"]}' --match '{"path_pattern": "/api/*"}'
+  cubecli cdn waf create <zone_uuid> --name "Webhooks" --type bypass \
+    --action '{"skip": ["bot_protection", "reputation"]}' --match '{"path_pattern": "/hooks/*"}'
+  cubecli cdn waf create <zone_uuid> --name "Office" --type bypass \
+    --action '{"skip": ["under_attack", "managed_waf", "rate_limit", "bot_protection", "reputation"]}' --match '{"ip_range": ["203.0.113.0/24"]}'
+  cubecli cdn waf create <zone_uuid> --name "Challenge a network" --type firewall_asn \
+    --action '{"block_asns": [64500], "action": "challenge"}'
+  cubecli cdn waf create <zone_uuid> --name "Login limit" --type rate_limit \
+    --action '{"requests": 10, "period": 60, "by": "ip", "count_status": [401], "action": "challenge"}' --match '{"path_pattern": "/login"}'
 ```
 
 ## `cubecli cdn waf delete`
@@ -495,13 +701,24 @@ Update a CDN zone
 
 Usage: `cubecli cdn zone update <zone_uuid> [flags]`
 
+- `--always-https`: Redirect plain HTTP requests to HTTPS (--always-https=false to turn it off)
 - `--cache-tag-header string`: Origin response header that carries the cache tags (empty turns tag purges off)
 - `--certificate string`: SSL certificate
+- `--challenge-difficulty int`: Proof-of-work difficulty of the JS challenge, 12 to 22
+- `--challenge-ttl int`: Minutes a visitor that solved the JS challenge is not asked again, 5 to 1440
 - `--compression`: Compress text responses at the edge; off by default, with it off nothing is compressed, gzip included (--compression=false to turn it off)
+- `--hsts-include-subdomains`: HSTS also applies to every subdomain
+- `--hsts-max-age int`: HSTS max-age in seconds, 300 to 63072000
+- `--hsts-preload`: Mark the host for browser preload lists (needs --hsts-include-subdomains and a max-age of at least 31536000; hard to undo)
+- `--hsts`: Send Strict-Transport-Security (--hsts=false sends max-age=0 so browsers forget it)
+- `--image-transform`: Serve /cdn-cgi/image/<options>/<path> through the image service (--image-transform=false to turn it off)
+- `--min-tls string`: Lowest TLS version the zone accepts: 1.2 or 1.3
 - `--ssl-type string`: SSL type
 - `--waf-exclude-categories stringSlice`: Categories the managed WAF ignores (replaces the list, up to 64; pass an empty value to clear)
 - `--waf-exclude-rule-ids stringSlice`: Rule ids the managed WAF ignores (replaces the list, up to 256; pass an empty value to clear)
 - `--waf-level int`: Managed WAF sensitivity level: 1 or 2
-- `--waf-mode string`: Managed WAF detection mode: off or log (log only, nothing is blocked)
+- `--waf-mode string`: Managed WAF mode: off, log (log only, nothing is blocked) or block (403 to a request whose anomaly score reaches the threshold)
+- `--waf-threshold int`: Managed WAF block threshold, 1 to 100 (anomaly score at which mode block answers 403; default 5)
+- `--websockets`: Let WebSocket connections through to the origin (--websockets=false to refuse them)
 - `-d, --domain string`: Custom domain
 - `-n, --name string`: New name for the CDN zone

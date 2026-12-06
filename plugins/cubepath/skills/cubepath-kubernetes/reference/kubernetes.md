@@ -72,6 +72,23 @@ Usage: `cubecli kubernetes kubeconfig <cluster_uuid> [flags]`
 
 - `-o, --output string`: Save kubeconfig to file
 
+## `cubecli kubernetes kubeconfig regenerate`
+
+Issue a new kubeconfig and revoke the current one
+
+Issue a new client certificate for the cluster and revoke the previous one.
+
+The kubeconfig you use today stops working within seconds, and so does every
+tool or CI job that uses it. The organization's owners, admins and members get
+a security email. The new kubeconfig is downloaded when the regeneration ends:
+saved to the file given with -o (permissions 0600) or printed to stdout.
+With --json nothing is downloaded unless -o is given; the result is printed as JSON.
+
+Usage: `cubecli kubernetes kubeconfig regenerate <cluster_uuid> [flags]`
+
+- `-o, --output string`: Save the new kubeconfig to file (mode 0600)
+- `-y, --yes`: Skip the confirmation prompt
+
 ## `cubecli kubernetes list`
 
 List Kubernetes clusters

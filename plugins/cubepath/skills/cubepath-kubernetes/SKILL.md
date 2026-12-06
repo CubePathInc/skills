@@ -80,21 +80,23 @@ stops working until it gets the new one, so tell the user to expect that and
 have them confirm first. The organization's owners, admins and members get a
 security email.
 
-The user can do it from the cluster page of the dashboard (button in the
-cluster header). The same action is the API call
-`POST /kubernetes/<cluster_uuid>/kubeconfig/regenerate` (202 with
-`base_generation`); a second regeneration is refused with 429 for 10 minutes
-(`Retry-After`) and with 409 while another task runs on the cluster. The
-`credential` block of `GET /kubernetes/<cluster_uuid>` shows when it is done:
-`regenerating` is false and `generation` is greater than `base_generation`.
-Then download it again with `cubecli kubernetes kubeconfig` and replace the
-copies. A kubeconfig downloaded before 2026-12-05 cannot be revoked this way; it
-stays valid until the date the dashboard shows (`legacy_valid_until`), and
-regenerating only gives the user a new one.
+```bash
+cubecli kubernetes show <cluster_uuid>        # Kubeconfig: generation, Cert expires, Legacy valid
+cubecli kubernetes kubeconfig regenerate <cluster_uuid> -o ./<cluster>-kubeconfig.yaml
+```
 
-A `cubecli kubernetes kubeconfig regenerate <cluster_uuid>` command is coming in
-the next cubecli release; until you have it, the command does not exist, so
-use the dashboard or the API.
+The command asks to type the cluster name; pass `--yes` only after the user
+confirmed in the conversation. It waits until the new kubeconfig is ready and
+writes it with permissions 0600 (without `-o` it prints only the YAML on
+stdout). A second regeneration is refused for 10 minutes (the error says how
+long to wait) and while another task runs on the cluster. The user can also do
+it from the cluster header of the dashboard, or with the API call
+`POST /kubernetes/<cluster_uuid>/kubeconfig/regenerate` (202 with
+`base_generation`; done when `credential.regenerating` in
+`GET /kubernetes/<cluster_uuid>` is false and `credential.generation` is
+greater than `base_generation`). A kubeconfig downloaded before 2026-12-05
+cannot be revoked this way; it stays valid until the date the dashboard shows
+(`legacy_valid_until`), and regenerating only gives the user a new one.
 
 ## Node pools
 
