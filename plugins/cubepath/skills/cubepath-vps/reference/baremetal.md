@@ -21,15 +21,9 @@ Usage: `cubecli baremetal deploy [flags]`
 
 ## `cubecli baremetal ipmi`
 
-Create an IPMI proxy session
+Open the remote console (IPMI or KVM) with a temporary username and password
 
 Usage: `cubecli baremetal ipmi <uuid>`
-
-## `cubecli baremetal kvm`
-
-Show the KVM console URL and credentials of a server
-
-Usage: `cubecli baremetal kvm <uuid>`
 
 ## `cubecli baremetal list`
 

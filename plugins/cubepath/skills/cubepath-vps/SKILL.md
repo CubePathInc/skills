@@ -278,4 +278,5 @@ A baremetal server is named by its uuid, the ID column of `cubecli baremetal lis
 (`.id` in `--json`). Server numbers are not accepted.
 
 `baremetal rescue`, `reset-bmc` and `reinstall start` interrupt the server;
-confirm first. `cubecli baremetal ipmi <uuid>` opens a remote console session for the user.
+confirm first. `cubecli baremetal ipmi <uuid>` opens the remote console (IPMI or KVM) and gives the user a
+URL with a temporary username and password (about 4 hours).
