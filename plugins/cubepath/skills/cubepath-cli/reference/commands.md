@@ -24,6 +24,7 @@ Generated from the cubecli command tree with `cubecli docs markdown`. Do not edi
 - `floating-ip`: Manage floating IPs
 - `kubernetes`: Manage Kubernetes clusters
 - `lb`: Manage load balancers
+- `lists`: Manage Managed Lists (IP lists used by CDN rules and DDoS profiles)
 - `location`: Manage locations
 - `login`: Log in to CubePath and store the credentials in a profile
 - `logout`: Revoke the session of a profile and remove its credentials
