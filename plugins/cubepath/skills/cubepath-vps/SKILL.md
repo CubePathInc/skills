@@ -282,7 +282,7 @@ Tell the user, before creating one:
 |---|---|
 | Webhook, Slack or Discord | an event rule (below), sent at the moment of the notice |
 | API and cubecli | `cubecli vps spot <vps_id>` and `cubecli spot interruptions` |
-| Email and dashboard | the organization's product contacts, and a banner with a countdown |
+| Email and dashboard | an email to the people of the organization who get account notices (sent even if they opted out of notifications), and a banner with a countdown |
 
 ```bash
 cubecli vps spot <vps_id> --json     # {"interruption": {...} | null, "interruption_risk": "normal|elevated"}
