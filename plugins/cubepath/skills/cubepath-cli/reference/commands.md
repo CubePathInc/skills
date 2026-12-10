@@ -28,7 +28,7 @@ Generated from the cubecli command tree with `cubecli docs markdown`. Do not edi
 - `location`: Manage locations
 - `login`: Log in to CubePath and store the credentials in a profile
 - `logout`: Revoke the session of a profile and remove its credentials
-- `managed-database`: Manage managed databases (MySQL, PostgreSQL, Valkey)
+- `managed-database`: Manage managed databases (MySQL, PostgreSQL, Valkey, ClickHouse, Apache Kafka)
 - `mcp`: Connect the CubePath MCP server to your AI agents
 - `nat-gateway`: Manage NAT gateways
 - `network`: Manage networks
