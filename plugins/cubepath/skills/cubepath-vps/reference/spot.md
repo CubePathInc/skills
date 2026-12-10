@@ -13,7 +13,7 @@ for every organization.
 
 Usage: `cubecli spot capacity [flags]`
 
-- `--location string`: Only this location name
+- `--location string`: Only this location code, for example us-mia-1
 - `--plan string`: Only this spot plan name
 
 Examples:
