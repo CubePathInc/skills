@@ -129,6 +129,9 @@ cubecli kubernetes node-pool create <cluster_uuid> --name burst --plan gp.small.
   --label workload=batch --taint capacity=spot:NoSchedule
 ```
 
+Autoscaling is on by default in `node-pool create`; add `--auto-scale=false` for
+a pool of fixed size.
+
 - Every worker of a spot pool carries the label `cubepath.com/capacity-type=spot`.
   CubePath sets it and reserves it: it can not be removed from a spot pool nor
   put on a normal one. Use it in a `nodeSelector` or a node affinity to send
@@ -138,14 +141,16 @@ cubecli kubernetes node-pool create <cluster_uuid> --name burst --plan gp.small.
   worker is retired as for any removal: its pods are evicted (drain, up to 120
   seconds), then the node is deleted and the server destroyed. A node with
   nothing blocking can be gone in well under a minute. The drain *is* the notice.
-  The pods get their normal termination grace period and then the pool shrinks.
+  Each pod is evicted with at most 30 seconds of grace, whatever its
+  `terminationGracePeriodSeconds` says, so a `preStop` hook or a state save must
+  fit in 30 seconds. Then the pool shrinks.
   The control plane is never spot.
 - **PodDisruptionBudgets** are honored while the drain waits for them, but the
   drain does not wait forever: when its time is up the node is deleted with
   whatever is left. Do not count on a budget to keep a pod alive. Write workloads
-  that tolerate losing a node: replicas spread over several nodes, short
-  `terminationGracePeriodSeconds`, work that can restart.
-- **Refilling.** Without autoscaling the pool keeps its desired size: when the
+  that tolerate losing a node: replicas spread over several nodes, shutdown work
+  that fits in 30 seconds, work that can restart.
+- **Refilling.** With `--auto-scale=false` the pool keeps its desired size: when the
   spot plan has room again, CubePath creates the missing workers (checked every few
   minutes). With autoscaling the autoscaler decides, and the pool is raised to
   `--min-nodes` if it fell below. Until there is room the pool stays smaller.
@@ -156,13 +161,37 @@ cubecli kubernetes node-pool create <cluster_uuid> --name burst --plan gp.small.
 
 **Recommended pattern: a normal base pool and a spot pool to grow.** Keep the
 workloads that must not stop on a normal pool, and let a spot pool absorb the
-extra load. Both pools use autoscaling, and the cluster autoscaler's expander is
-`priority` with the spot pool first, so when the spot plan has no stock the
-autoscaler moves on to the normal pool at once instead of waiting:
+extra load. Autoscaling is on by default in `node-pool create` (use
+`--auto-scale=false` for a fixed size). The base pool is the one the cluster
+already has, or one created the same way with a normal plan.
+
+CubePath does not set the autoscaler's priorities: the customer configures them.
+Run the cluster autoscaler with `--expander=priority` and create the ConfigMap
+`cluster-autoscaler-priority-expander` (in the autoscaler's namespace), whose keys
+are priorities and whose values list the pool uuids, the spot pool with the
+higher number:
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-autoscaler-priority-expander
+  namespace: kube-system
+data:
+  priorities: |-
+    50:
+      - <spot_pool_uuid>
+    10:
+      - <base_pool_uuid>
+```
+
+Without that flag and ConfigMap there is no preference and no switch to the
+normal pool when the spot plan has no stock. With them, a failed spot worker puts
+the spot pool in backoff and the autoscaler moves on to the normal pool.
 
 ```bash
 cubecli kubernetes node-pool create <cluster_uuid> --name burst --plan gp.small.spot \
-  --count 2 --auto-scale --label workload=batch
+  --count 2 --label workload=batch
 cubecli kubernetes node-pool update <cluster_uuid> <pool_uuid> --min-nodes 1 --max-nodes 10
 ```
 
