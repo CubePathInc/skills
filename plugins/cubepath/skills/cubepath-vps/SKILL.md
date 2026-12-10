@@ -256,16 +256,18 @@ cubecli vps create --json --name ci-01 --project 882 --location us-mia-1 \
 Create it like any VPS: the same command, with a `.spot` plan. Check that the
 plan is in stock in the location: its stock opens and closes by itself with the
 free capacity, so a spot plan can be sold out while the normal ones are not.
-Billing is the same as any VPS (by the hour, promo credit included) and the hour
-of an interruption is not charged. Read the price from `plan list`, never from
+Billing is the same as any VPS (by completed hours, promo credit included). A
+spot interrupted during its first hour pays nothing; one the user deletes
+without an interruption in its first hour pays the minimum hour. Read the price from `plan list`, never from
 memory; confirm it as for any billable server.
 
 Tell the user, before creating one:
 
 - **An interrupted spot is always deleted**, never stopped or hibernated: its
   disk and its IPs go with it. Anything worth keeping lives outside the server
-  (object storage, a database on a normal server, a snapshot taken earlier). A spot server cannot be recovered after an interruption; create
-  another one (cloud-init, Terraform or the API) when needed.
+  (object storage, a database on a normal server, a snapshot taken earlier). A
+  spot server cannot be recovered after an interruption; create another one
+  (cloud-init, Terraform or the API) when needed.
 - **The notice**: CubePath announces the interruption about 2 minutes before it
   happens, then sends a normal ACPI shutdown and stops the server hard 30 seconds
   later. In an emergency the notice can be shorter.
