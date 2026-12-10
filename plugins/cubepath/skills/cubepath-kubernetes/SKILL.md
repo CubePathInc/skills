@@ -116,6 +116,59 @@ cubecli kubernetes node-pool remove-node <cluster_uuid> <pool_uuid> <vps_id> --f
 - Before removing a node, suggest `kubectl drain <node>` so workloads move
   cleanly.
 
+## Spot node pools
+
+A node pool whose plan ends in `.spot` is a spot pool: its workers are cheaper
+spot servers that CubePath can take back. Find the plans with
+`cubecli vps plan list --json` (field `spot`) and check the stock in the
+location: spot stock opens and closes by itself (`cubecli spot capacity` also
+shows how often each plan was interrupted).
+
+```bash
+cubecli kubernetes node-pool create <cluster_uuid> --name burst --plan gp.small.spot --count 3 \
+  --label workload=batch --taint capacity=spot:NoSchedule
+```
+
+- Every worker of a spot pool carries the label `cubepath.com/capacity-type=spot`.
+  CubePath sets it and reserves it: it can not be removed from a spot pool nor
+  put on a normal one. Use it in a `nodeSelector` or a node affinity to send
+  tolerant workloads there, and a taint of your own plus a toleration to keep
+  everything else away.
+- **What an interruption looks like.** There is no 2 minutes guaranteed. The
+  worker is retired as for any removal: its pods are evicted (drain, up to 120
+  seconds), then the node is deleted and the server destroyed. A node with
+  nothing blocking can be gone in well under a minute. The drain *is* the notice.
+  The pods get their normal termination grace period and then the pool shrinks.
+  The control plane is never spot.
+- **PodDisruptionBudgets** are honored while the drain waits for them, but the
+  drain does not wait forever: when its time is up the node is deleted with
+  whatever is left. Do not count on a budget to keep a pod alive. Write workloads
+  that tolerate losing a node: replicas spread over several nodes, short
+  `terminationGracePeriodSeconds`, work that can restart.
+- **Refilling.** Without autoscaling the pool keeps its desired size: when the
+  spot plan has room again, CubePath creates the missing workers (checked every few
+  minutes). With autoscaling the autoscaler decides, and the pool is raised to
+  `--min-nodes` if it fell below. Until there is room the pool stays smaller.
+- Kubernetes workers send the same spot events as spot VPS (with the cluster and
+  pool in the body), but no email. Interruptions of a worker appear in
+  `cubecli spot interruptions`. A worker is removed only through its node pool,
+  never as a plain VPS.
+
+**Recommended pattern: a normal base pool and a spot pool to grow.** Keep the
+workloads that must not stop on a normal pool, and let a spot pool absorb the
+extra load. Both pools use autoscaling, and the cluster autoscaler's expander is
+`priority` with the spot pool first, so when the spot plan has no stock the
+autoscaler moves on to the normal pool at once instead of waiting:
+
+```bash
+cubecli kubernetes node-pool create <cluster_uuid> --name burst --plan gp.small.spot \
+  --count 2 --auto-scale --label workload=batch
+cubecli kubernetes node-pool update <cluster_uuid> <pool_uuid> --min-nodes 1 --max-nodes 10
+```
+
+Confirm the extra servers and their price with the user as for any node pool,
+and tell them spot workers can be removed at any time.
+
 ## Addons
 
 Curated Helm charts installed by CubePath:

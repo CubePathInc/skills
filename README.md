@@ -11,10 +11,10 @@ before anything destructive or billable, and wait for asynchronous operations.
 | Skill | Covers |
 |---|---|
 | [cubepath-cli](plugins/cubepath/skills/cubepath-cli/SKILL.md) | Install, login and profiles, JSON output, IDs, confirmations, errors, organization plan. Base for the others. |
-| [cubepath-vps](plugins/cubepath/skills/cubepath-vps/SKILL.md) | VPS lifecycle, cloud-init, backups, availability groups, baremetal |
+| [cubepath-vps](plugins/cubepath/skills/cubepath-vps/SKILL.md) | VPS lifecycle, cloud-init, backups, availability groups, spot instances, baremetal |
 | [cubepath-networking](plugins/cubepath/skills/cubepath-networking/SKILL.md) | Private networks and routes, NAT gateways, floating IPs, load balancers |
 | [cubepath-dns-cdn](plugins/cubepath/skills/cubepath-dns-cdn/SKILL.md) | DNS zones and records, CDN zones, origins, rules, WAF, metrics |
-| [cubepath-kubernetes](plugins/cubepath/skills/cubepath-kubernetes/SKILL.md) | Managed Kubernetes clusters, node pools, addons, exposing services |
+| [cubepath-kubernetes](plugins/cubepath/skills/cubepath-kubernetes/SKILL.md) | Managed Kubernetes clusters, node pools (including spot pools), addons, exposing services |
 | [cubepath-object-storage](plugins/cubepath/skills/cubepath-object-storage/SKILL.md) | S3-compatible buckets, access keys for S3 clients, replication, CDN delivery, usage and cost |
 
 ## Install
