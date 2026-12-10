@@ -19,7 +19,7 @@ Usage: `cubecli spot capacity [flags]`
 Examples:
 
 ```
-  cubecli spot capacity --location Miami
+  cubecli spot capacity --location us-mia-1
   cubecli spot capacity --plan gp.small.spot
 ```
 

@@ -248,7 +248,7 @@ a database, a single production server or anything that cannot lose its disk.
 
 ```bash
 cubecli vps plan list --json | jq '[.. | objects | select(.spot == true)]'   # spot plans, per location
-cubecli spot capacity --location Miami --json   # orderable now? how often interrupted in 30 days
+cubecli spot capacity --location us-mia-1 --json   # orderable now? how often interrupted in 30 days
 cubecli vps create --json --name ci-01 --project 882 --location us-mia-1 \
   --plan gp.small.spot --template debian-12 --ssh 64
 ```
