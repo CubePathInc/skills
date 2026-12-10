@@ -38,6 +38,7 @@ Generated from the cubecli command tree with `cubecli docs markdown`. Do not edi
 - `project`: Manage projects
 - `skills`: Install the CubePath skills for AI coding agents
 - `snapshot`: Manage VPS snapshots
+- `spot`: Spot instances: interruptions, capacity and event rules
 - `ssh-key`: Manage SSH keys
 - `transcoder`: Manage video transcoding jobs
 - `update`: Update CubeCLI to the latest version

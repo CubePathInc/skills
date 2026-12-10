@@ -255,6 +255,25 @@ Show VPS details
 
 Usage: `cubecli vps show <vps_id>`
 
+## `cubecli vps spot`
+
+Show the spot block of a VPS: interruption notice and risk
+
+Show the spot block of a spot VPS: the interruption notice in progress, if any,
+and the interruption risk (normal or elevated).
+
+When a notice is open the server is deleted at "Action at" (a graceful ACPI
+shutdown is sent then) and at the latest at "Hard stop at". In that case the
+command exits with status 3, so a script can tell it apart from "no notice" (0)
+and from errors (1):
+
+  cubecli vps spot 12345 --json > /dev/null; [ $? -eq 3 ] && ./fail-over.sh
+
+Fails if the server is not a spot instance. See the full history with
+"cubecli spot interruptions --vps <id>".
+
+Usage: `cubecli vps spot <vps_id>`
+
 ## `cubecli vps ssh-key add`
 
 Add SSH keys to a VPS
