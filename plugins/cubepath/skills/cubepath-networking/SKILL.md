@@ -110,3 +110,6 @@ cubecli lb health-check configure <lb_uuid> <listener_uuid> --path /healthz
 `cubecli ddos-attack list --json` shows attacks detected against the
 organization's IPs. Every public IP has DDoS protection; there is nothing to
 enable from the CLI.
+
+`cubecli ddos-attack details <attack_id> --json` gives one attack and
+`cubecli ddos-attack traffic <attack_id> --json` its traffic time series.

@@ -118,6 +118,93 @@ Examples:
   cubecli cdn events <zone_uuid> --country ES --path-prefix /admin --all
 ```
 
+## `cubecli cdn logs`
+
+Search the request logs of a CDN zone
+
+Search the request logs of a CDN zone (or of all the zones of the organization with the word "all"),
+newest first, with the query language of the dashboard Log Explorer.
+
+Query language (--q). Fields are camelCase names of the log catalog (status, cacheStatus, host, method, path,
+country, outcome, requestId, totalTimeMs...). Operators: = != > >= < <= and ":" (contains), in (...), NOT in (...),
+startsWith(field, "x"), endsWith(field, "x"), contains(field, "x"), exists(field). Combine with AND, OR, NOT and
+parentheses (at most 10 conditions, depth 4). A 32 character hex value alone is a requestId. Examples:
+
+  status >= 500 AND cacheStatus = "MISS" AND host = "static.example.com"
+  outcome = "mitigated" AND NOT country in ("ES", "FR")
+  path startsWith "/api/" AND method in ("POST", "PUT")
+
+Window: --since 15m|1h|24h|7d (default 1h, at most 30 days) or --from/--to (RFC 3339 or Unix milliseconds).
+A window that is too large for the query is refused with the longest window that would be admitted and the
+fields whose condition would make it cheaper.
+
+Rows: --limit is the number of rows in total (default 100, at most 5000, read in pages of 200). When there are
+more, the cursor to continue is printed (--cursor). --fields chooses the columns.
+
+--follow polls every 5 seconds for new rows (like tail -f) until Ctrl-C or until the 60 minute session of the
+server ends. Rows reach the table about 15 seconds after the request, so the newest rows are always a bit behind.
+
+Output: a table, or JSON with --output json (or the global --json). Text from third parties (paths, headers,
+user agents) is printed with control characters escaped (\n, \xNN), never raw.
+
+Fields of the visitor (clientIp, userAgent, ja4, referer, queryKeys...) need the cdn_visitors:view permission;
+every read of them is audited. Reading never changes anything.
+
+Usage: `cubecli cdn logs <zone_uuid|all> [flags]`
+
+- `--cursor string`: Continue after this cursor (<timestampMs>:<requestId>, printed as next cursor)
+- `--dataset string`: requests, origin_requests or security_events (default requests)
+- `--fields stringSlice`: Columns to return, comma separated (default: the server default set)
+- `--follow`: Keep polling for new rows until Ctrl-C (like tail -f)
+- `--from string`: Start of the window: RFC 3339 time or Unix milliseconds (use with --to)
+- `--limit int`: Rows to return in total (1 to 5000; with --follow, the rows of the first page, at most 200) (default 100)
+- `--output string`: table or json (default table)
+- `--q string`: Query: status >= 500 AND cacheStatus = "MISS" AND path startsWith "/api/"
+- `--since string`: Window ending now, for example 15m, 1h, 24h or 7d (default 1h; at most 30d)
+- `--to string`: End of the window: RFC 3339 time or Unix milliseconds (default now)
+
+Examples:
+
+```
+  cubecli cdn logs 0b9e5a2c-1111-2222-3333-444455556666 --q 'status >= 500' --since 1h
+  cubecli cdn logs <zone_uuid> --q 'cacheStatus = "MISS"' --fields host,path,status,totalTimeMs --limit 50
+  cubecli cdn logs <zone_uuid> --follow --q 'outcome = "mitigated"'
+  cubecli cdn logs all --dataset security_events --since 24h --output json
+  cubecli cdn logs export <zone_uuid> --format csv --since 24h --out logs.csv
+```
+
+## `cubecli cdn logs export`
+
+Export the matching log rows as CSV or NDJSON
+
+Export the rows that match --q as CSV or NDJSON. One export is at most 5000 rows and 8 MiB (whichever comes
+first; the answer says when it was cut), and the window is at most 7 days (default 1h). Same query language and
+permissions as "cdn logs"; an export that asks for visitor fields needs the cdn_visitors:view permission, is
+charged to a lower budget and is always audited.
+
+The content goes to standard output, or to --out (created with mode 0600; an existing file is refused unless
+--force). A CSV cell that starts with = + - @ is already prefixed with ' by the server so a spreadsheet does not
+run it; control characters other than tab and line breaks are escaped (\xNN).
+
+Usage: `cubecli cdn logs export <zone_uuid|all> [flags]`
+
+- `--dataset string`: requests, origin_requests or security_events (default requests)
+- `--fields stringSlice`: Columns to return, comma separated (default: the server default set)
+- `--force`: Overwrite --out if it exists
+- `--format string`: csv or ndjson (default csv)
+- `--from string`: Start of the window: RFC 3339 time or Unix milliseconds (use with --to)
+- `--out string`: Write to this file instead of standard output
+- `--q string`: Query: status >= 500 AND cacheStatus = "MISS" AND path startsWith "/api/"
+- `--since string`: Window ending now, for example 15m, 1h, 24h or 7d (default 1h; at most 30d)
+- `--to string`: End of the window: RFC 3339 time or Unix milliseconds (default now)
+
+Examples:
+
+```
+  cubecli cdn logs export <zone_uuid> --format csv --since 24h --out errors.csv --q 'status >= 500'
+  cubecli cdn logs export <zone_uuid> --format ndjson --fields host,path,status | jq .
+```
+
 ## `cubecli cdn metrics bandwidth`
 
 Show CDN bandwidth metrics
