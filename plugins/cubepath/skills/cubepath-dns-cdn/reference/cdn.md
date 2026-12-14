@@ -182,9 +182,11 @@ first; the answer says when it was cut), and the window is at most 7 days (defau
 permissions as "cdn logs"; an export that asks for visitor fields needs the cdn_visitors:view permission, is
 charged to a lower budget and is always audited.
 
-The content goes to standard output, or to --out (created with mode 0600; an existing file is refused unless
---force). A CSV cell that starts with = + - @ is already prefixed with ' by the server so a spreadsheet does not
-run it; control characters other than tab and line breaks are escaped (\xNN).
+The content goes to standard output, or to --out (mode 0600, also on an existing file with --force; a symbolic
+link is refused; with --json the file is written and the summary is printed). With --json and no --out the content is
+a JSON string. A CSV cell that starts with = + - @ is already prefixed with ' by the server so a spreadsheet does not
+run it; in CSV the control characters other than tab and line breaks are escaped (\xNN), in NDJSON they are JSON
+\uXXXX escapes, so every line stays valid JSON.
 
 Usage: `cubecli cdn logs export <zone_uuid|all> [flags]`
 
