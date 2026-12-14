@@ -360,6 +360,32 @@ cubecli baremetal show <uuid> --json
 cubecli baremetal reinstall status <uuid>
 ```
 
+### Billing period and bank transfer
+
+`baremetal deploy` takes three optional flags:
+
+- `--billing-period <monthly|quarterly|semiannually|yearly>` (default `monthly`):
+  months paid up front; the server renews at the same period. Longer periods
+  carry a discount, shown per model by `cubecli baremetal model list`. A period
+  is available only if the model lists it.
+- `--payment-method <card|bank_transfer>` (default `card`).
+- `--idempotency-key <key>`: optional; for bank transfer it is generated and
+  printed when absent.
+
+```bash
+cubecli baremetal deploy --model <m> --location <l> --project <id> \
+  --hostname <h> --os <os> --password <p> --ssh <key_id> \
+  --billing-period yearly --payment-method bank_transfer --idempotency-key <key>
+```
+
+With `bank_transfer` nothing is charged: an invoice due in 3 days is created and
+the server is delivered when the payment arrives. The answer has the invoice
+number, due date, total and the bank details to pay to. To retry safely, reuse
+the same idempotency key (it returns the same order; a different order with the
+same key is rejected). An organization can hold at most 5 unpaid transfer
+orders. Bank transfer cannot be combined with balance payment. Never quote
+prices or discounts from memory; read them from the catalog.
+
 A baremetal server is named by its uuid, the ID column of `cubecli baremetal list`
 (`.id` in `--json`). Server numbers are not accepted.
 
