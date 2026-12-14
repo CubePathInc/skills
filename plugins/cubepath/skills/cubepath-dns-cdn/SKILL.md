@@ -64,12 +64,19 @@ cubecli cdn zone update <zone_uuid> --domain cdn.example.com
 ```
 
 1. The zone is usable at once on `https://<name>.cubecdn.io`. Test it there.
-2. For a custom domain, the user points it at the system domain with a CNAME
-   (`cdn.example.com CNAME mysite.cubecdn.io`). If the domain's DNS is on
-   CubePath you can create that record yourself (see DNS above).
-3. SSL is issued automatically once the CNAME resolves. If it was set after the
-   domain, re-trigger it: `cubecli cdn zone request-ssl <zone_uuid>`. Check
-   `custom_domain_ssl_status` in `cdn zone show`.
+2. For a custom domain, the user proves they own it with one of the two records
+   that `cubecli cdn zone show <zone_uuid> --json` lists in
+   `custom_domain_verification`: a CNAME from the domain to the system domain
+   (`cdn.example.com CNAME mysite.cubecdn.io`, answered directly, not behind a
+   proxy), or the TXT record `txt_name` with the value `txt_value` (works for a
+   root domain and behind a proxy such as Cloudflare). If the domain's DNS is on
+   CubePath you can create the record yourself (see DNS above).
+3. Then run `cubecli cdn zone request-ssl <zone_uuid>`: it checks the record,
+   marks the domain verified (`custom_domain_verified`) and requests the
+   certificate. The CDN serves the custom domain only once it is verified; until
+   then only `https://<name>.cubecdn.io` works. Check `custom_domain_ssl_status`
+   in `cdn zone show`. A zone with an uploaded certificate (`--ssl-type custom
+   --certificate <uuid>`) needs `request-ssl` too: it only verifies the domain.
 
 Origins: `--url` (full URL) or `--address` + `--port` + `--protocol`. Several
 origins balance by `--weight`/`--priority`; `--backup` marks a fallback.
