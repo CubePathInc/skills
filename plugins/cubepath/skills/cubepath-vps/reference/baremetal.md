@@ -8,10 +8,10 @@ Deploy a new baremetal server
 
 Usage: `cubecli baremetal deploy [flags]`
 
-- `--disk-layout string`: Disk layout name
 - `--billing-period string`: Billing period: monthly, quarterly, semiannually or yearly (default monthly)
+- `--disk-layout string`: Disk layout name
 - `--hostname string`: Hostname for the server (required)
-- `--idempotency-key string`: Idempotency key for bank transfer orders (generated and printed when absent)
+- `--idempotency-key string`: Idempotency key for bank transfer orders (generated and printed when omitted)
 - `--label string`: Optional label
 - `--os string`: OS name
 - `--password string`: Password for the server (required)
