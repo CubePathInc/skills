@@ -171,6 +171,8 @@ cubecli the command does not exist and `auth status` shows no plan.
 - **MCP server**: the CubePath MCP server (`https://mcp.cubepath.com/mcp`)
   exposes the same operations as tools, for agents without a shell. If the user
   wants it, `cubecli mcp install` adds it to their agents; they then approve
-  the access in the browser.
+  the access in the browser, where they choose the organizations (one or
+  several) and permissions. Connections that cover several organizations are
+  read only.
 - **Terraform**: for infrastructure the user wants versioned as code, see the
   `cubepath-terraform` skill.
