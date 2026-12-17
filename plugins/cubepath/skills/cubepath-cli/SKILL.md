@@ -172,7 +172,8 @@ cubecli the command does not exist and `auth status` shows no plan.
   exposes the same operations as tools, for agents without a shell. If the user
   wants it, `cubecli mcp install` adds it to their agents; they then approve
   the access in the browser, where they choose the organizations (one or
-  several) and permissions. Connections that cover several organizations are
-  read only.
+  several) and permissions. With several organizations, write permissions are
+  not preselected: the user ticks them on the consent screen and each change
+  applies to the organization the request names.
 - **Terraform**: for infrastructure the user wants versioned as code, see the
   `cubepath-terraform` skill.
