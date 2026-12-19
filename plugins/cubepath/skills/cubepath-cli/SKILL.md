@@ -181,7 +181,7 @@ projects takes effect with no new login.
 |---|---|
 | Reader | Read what is in the project. |
 | Editor | Also create and change things in the project. Anything that costs money (new servers, plan changes, new clusters, databases, load balancers, buckets...) only works when an organization owner or admin turned on "Collaborators can create resources with cost". |
-| Project lead | Also delete whole resources, move them to another project, rotate credentials, use the console and manage the project's dedicated servers (reinstall, power, deploy with balance when the setting above is on). |
+| Project lead | Also delete whole resources, move them to another project, rotate credentials, use the console and manage the project's dedicated servers (reinstall, rescue, BMC reset, network, deploy with balance when the setting above is on; an Editor can still power them on and off). |
 
 What to do:
 

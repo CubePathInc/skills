@@ -23,8 +23,8 @@ Editor can change a server (power, rescue, ISO, backups) but creating, resizing,
 buying anything with cost need the organization setting "Collaborators can create resources with
 cost"; without it the API refuses with "spend not allowed", which is not a bug.
 Destroying a server, moving it to another project, the console and managing
-dedicated servers (reinstall, power, rescue, deploy with balance when that
-setting is on) need the project lead level. Dedicated servers of other projects
+dedicated servers (reinstall, rescue, BMC reset, deploy with balance when that
+setting is on) need the project lead level; an Editor can power a dedicated server on and off. Dedicated servers of other projects
 answer 404. See `cubepath-cli`, section 9.
 
 ## Create a VPS
