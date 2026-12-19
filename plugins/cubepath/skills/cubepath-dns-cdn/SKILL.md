@@ -8,6 +8,10 @@ description: Manage CubePath DNS zones and records and the CubePath CDN (zones, 
 Follow the `cubepath-cli` skill first (session, profile, `--json`, confirmations).
 Exact flags: [reference/dns.md](reference/dns.md), [reference/cdn.md](reference/cdn.md).
 
+**Project collaborators:** you can only work in the projects `cubecli project list`
+shows, and only as far as your level goes: Editors add, change and delete records and CDN origins and rules; deleting a whole DNS or CDN zone needs the project lead level. Anything outside answers 404.
+See `cubepath-cli`, section 9.
+
 ## DNS
 
 ### Host a domain

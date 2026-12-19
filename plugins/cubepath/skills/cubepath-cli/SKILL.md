@@ -1,6 +1,6 @@
 ---
 name: cubepath-cli
-description: Use cubecli, the CubePath Cloud command-line tool, to inspect and manage CubePath infrastructure. Covers installation, login and profiles (one per organization), JSON output, finding project/location/plan/SSH key IDs, confirmations for destructive actions, common API errors and reading the organization's commercial plan (Free, Pro, Business, Enterprise) with cubecli org plan. Load it whenever the user mentions CubePath, cubecli or api.cubepath.com, before using any other cubepath-* skill.
+description: Use cubecli, the CubePath Cloud command-line tool, to inspect and manage CubePath infrastructure. Covers installation, login and profiles (one per organization), JSON output, finding project/location/plan/SSH key IDs, confirmations for destructive actions, common API errors, working as a project collaborator (limited to some projects and levels) and reading the organization's commercial plan (Free, Pro, Business, Enterprise) with cubecli org plan. Load it whenever the user mentions CubePath, cubecli or api.cubepath.com, before using any other cubepath-* skill.
 ---
 
 # cubecli basics
@@ -128,7 +128,8 @@ cubecli prints the API's `detail` message. Common ones:
 | `... limit reached. Your {tier} tier allows...` (403) | Tier quota. The user must remove resources or ask support for more. |
 | `Plan '...' is currently out of stock` | Suggest another plan or location from the plan list. |
 | `session ... expired or was revoked` | The user runs `cubecli login <profile>`. |
-| 403 on a write | Read-only session or the member lacks the permission in that organization. |
+| 403 on a write | Read-only session or the member lacks the permission in that organization. A project collaborator: see section 9. |
+| 404 on a project resource | It does not exist, or (project collaborator) it is in a project the user does not reach. See section 9. |
 | 429 | Rate limited. Wait before retrying and do not retry in a tight loop. |
 
 ## 8. Organization plan
@@ -165,6 +166,39 @@ command for it. A 403 means the member or token cannot see billing.
 
 `cubecli org plan` ships in the cubecli release after 1.12.0; with an older
 cubecli the command does not exist and `auth status` shows no plan.
+
+## 9. If the user is a project collaborator
+
+A project collaborator is a member of the organization who reaches only the
+projects they were added to, each with a level. `cubecli login` prints
+"Limited to your projects ('cubecli project list') and to your level on each."
+and `cubecli project list` lists only those projects. The token itself carries
+every permission cubecli asks for; **the API applies the limit on every call**,
+using the user's projects and level at that moment, so a change of level or of
+projects takes effect with no new login.
+
+| Level | What it allows |
+|---|---|
+| Reader | Read what is in the project. |
+| Editor | Also create and change things in the project. Anything that costs money (new servers, plan changes, new clusters, databases, load balancers, buckets...) only works when an organization owner or admin turned on "Collaborators can create resources with cost". |
+| Project lead | Also delete whole resources, move them to another project, rotate credentials, use the console and manage the project's dedicated servers (reinstall, power, deploy with balance when the setting above is on). |
+
+What to do:
+
+- Work only with the IDs of `cubecli project list --json`. A resource of a
+  project the user does not reach answers 404 (it does not exist for them),
+  not 403. Do not look for it elsewhere, and do not try other IDs.
+- A 403 or 404 on a write usually means the level is too low or the resource is
+  in another project. Tell the user which level the action needs and that an
+  owner or administrator of the organization can change it. Do not retry.
+- A cost refused with "spend not allowed" is the organization setting, not a
+  bug: ask the user to talk to an organization administrator.
+- `cubecli project create`, `update` and `delete` answer "Projects are managed
+  by an organization administrator." The user asks an administrator.
+- Collaborators have no API tokens: they sign in with `cubecli login` (browser),
+  never `--token`. Support tickets show only the ones they opened.
+- The MCP connection of a collaborator is limited the same way; write
+  permissions are offered only for projects where the user is Editor or above.
 
 ## Other tools
 

@@ -10,6 +10,10 @@ Exact flags: [network](reference/network.md), [nat-gateway](reference/nat-gatewa
 [floating-ip](reference/floating-ip.md), [lb](reference/lb.md),
 [ddos-attack](reference/ddos-attack.md).
 
+**Project collaborators:** you can only work in the projects `cubecli project list`
+shows, and only as far as your level goes: Editors create and change networks, routes, NAT gateways, floating IP assignments and load balancer parts; deleting a whole network, gateway or load balancer, and moving one to another project, needs the project lead level. Anything outside answers 404.
+See `cubepath-cli`, section 9.
+
 Everything here is per location: a private network, the servers on it, its NAT
 gateway and a load balancer attached to it must all be in the same location.
 

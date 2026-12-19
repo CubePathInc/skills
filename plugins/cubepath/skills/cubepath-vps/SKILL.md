@@ -18,6 +18,15 @@ its token or the member's role lacks `vps:write` or `baremetal:write`. That chec
 only says what the session may do, not what the user wants: confirm the resource
 and its price with the user before each billable command.
 
+**Project collaborators:** you can only create servers in your own projects. An
+Editor can change a server (power, rescue, ISO, backups) but creating, resizing, snapshots and
+buying anything with cost need the organization setting "Collaborators can create resources with
+cost"; without it the API refuses with "spend not allowed", which is not a bug.
+Destroying a server, moving it to another project, the console and managing
+dedicated servers (reinstall, power, rescue, deploy with balance when that
+setting is on) need the project lead level. Dedicated servers of other projects
+answer 404. See `cubepath-cli`, section 9.
+
 ## Create a VPS
 
 1. **Resolve inputs** (see the ID table in `cubepath-cli`):

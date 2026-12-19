@@ -14,6 +14,10 @@ VPS. Each node pool is backed by an availability group (spread strategy) named
 `cubecli vps list` or `cubecli availability-group list`: they only appear under
 their cluster (`kubernetes show`, `kubernetes node-pool list`).
 
+**Project collaborators:** you can only work in the projects `cubecli project list`
+shows, and only as far as your level goes: Editors can read a cluster, change addons and node-pool settings; creating a cluster or adding nodes spends money and needs the organization setting that lets collaborators create resources with cost; deleting a cluster and rotating credentials need the project lead level. Editors and leads can read the kubeconfig of their projects. Anything outside answers 404.
+See `cubepath-cli`, section 9.
+
 ## Create a cluster
 
 1. Pick inputs:

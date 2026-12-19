@@ -6,8 +6,7 @@ description: Manage CubePath Object Storage (S3 compatible) with cubecli - tiers
 # CubePath Object Storage
 
 Follow the `cubepath-cli` skill first (session, profile, `--json`, confirmations).
-Exact flags: [reference/objectstorage.md](reference/objectstorage.md).
-`s3` is a short alias of the `objectstorage` command group.
+Exact flags: [reference/objectstorage.md](reference/objectstorage.md). `s3` is a short alias of the `objectstorage` command group. Project collaborators: Editors work with their projects' buckets; creating one needs the cost setting, and deleting, Object Lock and keys need the project lead level (`cubepath-cli`, section 9).
 
 ## How it works
 
