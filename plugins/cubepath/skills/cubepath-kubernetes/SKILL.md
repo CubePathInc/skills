@@ -10,7 +10,9 @@ Exact flags: [reference/kubernetes.md](reference/kubernetes.md).
 
 CubePath runs the control plane; the workers are VPS in node pools, billed as
 VPS. Each node pool is backed by an availability group (spread strategy) named
-`k8s-<cluster>-<pool>`.
+`k8s-<cluster>-<pool>`. Workers and node pool groups are not listed by
+`cubecli vps list` or `cubecli availability-group list`: they only appear under
+their cluster (`kubernetes show`, `kubernetes node-pool list`).
 
 ## Create a cluster
 
@@ -219,8 +221,8 @@ NodePort (or an ingress controller addon listening on a NodePort) and put a
 CubePath load balancer in front of the node pool:
 
 1. `kubectl` a Service of type `NodePort` (for example port 30080).
-2. Find the pool's availability group: `cubecli availability-group list <project_id> --json`
-   (named `k8s-<cluster>-<pool>`).
+2. Find the pool's availability group: `availability_group_uuid` of the pool in
+   `cubecli kubernetes node-pool list <cluster_uuid> --json`.
 3. Create a load balancer in the same location, attached to the cluster's
    private network if it has one, with a listener on 80/443 whose target port
    is the NodePort and whose target is the availability group
