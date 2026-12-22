@@ -11,7 +11,7 @@ Exact flags: [network](reference/network.md), [nat-gateway](reference/nat-gatewa
 [ddos-attack](reference/ddos-attack.md).
 
 **Project collaborators:** you can only work in the projects `cubecli project list`
-shows, and only as far as your level goes: Editors create and change networks, routes, NAT gateways and load balancer parts, and set the reverse DNS of the floating IPs of their servers (unassigning one needs the project lead level, assigning one is for an organization administrator); deleting a whole network, gateway or load balancer, and moving one to another project, needs the project lead level. Anything outside answers 404.
+shows, and only as far as your level goes: Editors create and change networks, routes, NAT gateways and load balancer parts, and set the reverse DNS of the floating IPs of their servers (unassigning one needs the project lead level, assigning one is for an organization administrator); deleting a whole network, gateway or load balancer, moving one to another project and cloning a firewall group need the project lead level. Anything outside answers 404.
 See `cubepath-cli`, section 9.
 
 Everything here is per location: a private network, the servers on it, its NAT

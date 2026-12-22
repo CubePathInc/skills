@@ -180,19 +180,25 @@ projects takes effect with no new login.
 | Level | What it allows |
 |---|---|
 | Reader | Read what is in the project. |
-| Editor | Also create and change things in the project. Anything that costs money (new servers, plan changes, new clusters, databases, load balancers, buckets...) only works when an organization owner or admin turned on "Collaborators can create resources with cost". |
-| Project lead | Also delete whole resources, move them to another project, rotate credentials, use the console and manage the project's dedicated servers (reinstall, rescue, BMC reset, network, deploy with balance when the setting above is on; an Editor can still power them on and off). |
+| Editor | Also power on and off, create, change and manage the project's resources and use its credentials (kubeconfig, database passwords). Anything that costs money (new servers, plan changes, new clusters, databases, load balancers, buckets...) only works when an organization owner or admin turned on "Collaborators can create resources with cost". |
+| Project lead | Also delete whole resources and move them to another project. On servers: the console, the root password, reinstall, SSH keys and rescue mode. Rotate or reset credentials (the CDN token secret, the passwords of database users) and copy or restore resources (restore a database, create a server from a snapshot, replicate a bucket, clone a firewall group). Manage the project's dedicated servers (console, reinstall, rescue, BMC reset, network, deploy with balance when the setting above is on); an Editor can still power them on and off. |
 
 What to do:
 
 - Work only with the IDs of `cubecli project list --json`. A resource of a
   project the user does not reach answers 404 (it does not exist for them),
   not 403. Do not look for it elsewhere, and do not try other IDs.
-- A 403 or 404 on a write usually means the level is too low or the resource is
-  in another project. Tell the user which level the action needs and that an
-  owner or administrator of the organization can change it. Do not retry.
-- A cost refused with "spend not allowed" is the organization setting, not a
-  bug: ask the user to talk to an organization administrator.
+- A 403 on a write ("This action needs a higher level on this project." or
+  "This action needs the Project lead level.") means the level is too low; a
+  404 means the resource is in another project. Tell the user which level the
+  action needs and that an owner or administrator of the organization can
+  change it. Do not retry.
+- A cost refused with "Creating resources with a cost is allowed by an
+  organization administrator." is the organization setting, not a bug: ask the
+  user to talk to an organization administrator.
+- A login without write permissions tells a collaborator that writing needs the
+  Editor or Project lead level on one of their projects. Once they have it, they
+  run `cubecli login` again.
 - `cubecli project create`, `update` and `delete` answer "Projects are managed
   by an organization administrator." The user asks an administrator.
 - Collaborators have no API tokens: they sign in with `cubecli login` (browser),

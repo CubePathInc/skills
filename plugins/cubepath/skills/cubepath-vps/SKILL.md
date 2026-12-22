@@ -19,10 +19,12 @@ only says what the session may do, not what the user wants: confirm the resource
 and its price with the user before each billable command.
 
 **Project collaborators:** you can only create servers in your own projects. An
-Editor can change a server (power, rescue, ISO, backups) but creating, resizing, snapshots and
+Editor can change a server (power, ISO, backups) but creating, resizing, snapshots and
 buying anything with cost need the organization setting "Collaborators can create resources with
-cost"; without it the API refuses with "spend not allowed", which is not a bug.
-Destroying a server, moving it to another project, the console and managing
+cost"; without it the API refuses with "Creating resources with a cost is allowed by an
+organization administrator.", which is not a bug.
+Destroying a server, moving it to another project, the console, the root password,
+reinstalling, SSH keys, rescue mode, creating a server from a snapshot and managing
 dedicated servers (reinstall, rescue, BMC reset, deploy with balance when that
 setting is on) need the project lead level; an Editor can power a dedicated server on and off. Dedicated servers of other projects
 answer 404. See `cubepath-cli`, section 9.
