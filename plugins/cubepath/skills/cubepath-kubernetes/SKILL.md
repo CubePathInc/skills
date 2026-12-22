@@ -118,6 +118,25 @@ cubecli kubernetes node-pool remove-node <cluster_uuid> <pool_uuid> <vps_id> --f
 - Before removing a node, suggest `kubectl drain <node>` so workloads move
   cleanly.
 
+### Restart a worker
+
+For a node that hangs, is NotReady or misbehaves, restart it instead of
+removing it. Take the `VPS ID` from `cubecli kubernetes show <cluster_uuid>`:
+
+```bash
+cubecli kubernetes node-pool restart-node <cluster_uuid> <pool_uuid> <vps_id> --force
+```
+
+- A Ready node is drained first (its pods move to the other workers,
+  PodDisruptionBudgets honoured, up to 5 minutes), then its server restarts and
+  it comes back once Ready. A node that does not answer is restarted directly.
+- While it runs, `show` marks the node `(restarting)` and other operations on
+  the cluster are refused (409). A cluster with a single worker has an outage.
+- `--no-drain` skips the drain and cuts the pods on the node. Only use it after
+  a restart failed because the drain did not finish, and confirm with the user.
+- Workers are not managed through `cubecli vps`: power, reinstall or destroy of
+  a worker VPS is refused there.
+
 ## Spot node pools
 
 A node pool whose plan ends in `.spot` is a spot pool: its workers are cheaper

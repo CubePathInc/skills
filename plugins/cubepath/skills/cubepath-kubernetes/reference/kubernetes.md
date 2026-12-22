@@ -164,6 +164,28 @@ Usage: `cubecli kubernetes node-pool remove-node <cluster_uuid> <pool_uuid> <vps
 
 - `-f, --force`: Skip confirmation
 
+## `cubecli kubernetes node-pool restart-node`
+
+Restart a worker node of a pool
+
+Restart one worker node, for a node that hangs or misbehaves.
+
+A Ready node is drained first: its pods move to the other workers (PodDisruptionBudgets
+are honoured, for up to 5 minutes), then its server restarts and the node comes back into
+service once Ready. A node that does not answer is restarted directly. While it runs,
+'kubernetes show' marks the node as restarting and other operations on the cluster are
+refused. A cluster with a single worker has an outage while it restarts.
+
+--no-drain restarts the node without draining it, cutting the pods running on it: use it
+only when a restart failed because the drain did not finish.
+
+The vps_id of each node is in 'kubernetes show <cluster_uuid>'.
+
+Usage: `cubecli kubernetes node-pool restart-node <cluster_uuid> <pool_uuid> <vps_id> [flags]`
+
+- `--no-drain`: Restart without draining the node (cuts its pods)
+- `-f, --force`: Skip confirmation
+
 ## `cubecli kubernetes node-pool update`
 
 Update a node pool
