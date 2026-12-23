@@ -1,6 +1,6 @@
 ---
 name: cubepath-cli
-description: Use cubecli, the CubePath Cloud command-line tool, to inspect and manage CubePath infrastructure. Covers installation, login and profiles (one per organization), JSON output, finding project/location/plan/SSH key IDs, confirmations for destructive actions, common API errors, working as a project collaborator (limited to some projects and levels) and reading the organization's commercial plan (Free, Pro, Business, Enterprise) with cubecli org plan. Load it whenever the user mentions CubePath, cubecli or api.cubepath.com, before using any other cubepath-* skill.
+description: Use cubecli, the CubePath Cloud command-line tool, to inspect and manage CubePath infrastructure. Covers installation, login and profiles (one per organization), JSON output, finding project/location/plan/SSH key IDs, confirmations for destructive actions, common API errors, working as a project collaborator (limited to some projects and levels) or with an API token limited to projects and reading the organization's commercial plan (Free, Pro, Business, Enterprise) with cubecli org plan. Load it whenever the user mentions CubePath, cubecli or api.cubepath.com, before using any other cubepath-* skill.
 ---
 
 # cubecli basics
@@ -201,10 +201,44 @@ What to do:
   run `cubecli login` again.
 - `cubecli project create`, `update` and `delete` answer "Projects are managed
   by an organization administrator." The user asks an administrator.
-- Collaborators have no API tokens: they sign in with `cubecli login` (browser),
-  never `--token`. Support tickets show only the ones they opened.
+- A collaborator signs in with `cubecli login` (browser) or uses an API token
+  limited to their projects (next section). Support tickets show only the ones
+  they opened.
 - The MCP connection of a collaborator is limited the same way; write
   permissions are offered only for projects where the user is Editor or above.
+
+## 10. API tokens limited to projects
+
+An API token can be limited to some projects: an organization owner or admin
+limits it when creating it, and a project collaborator creates their own, only
+when an organization owner or admin allows it ("Collaborators can create API
+tokens", off by default). The effective access is the creator's access at that
+moment, cut to the token's scopes and to the token's projects. Projects created
+after the token do not enter it. Never ask for the token's value.
+
+- `cubecli login <profile> --token` and `cubecli auth status` print "Access:
+  limited to N projects" (also for `CUBE_API_TOKEN`). "limited to some
+  projects" means the token lacks the `account:read` scope, which gives the
+  count.
+- A project outside the token answers 404, the same as one that does not exist;
+  organization-wide commands (billing, team, API tokens, floating IPs, the
+  organization's DNS and alerts, tickets) answer 403, and so do
+  `cubecli project create`, `update` and `delete`. cubecli adds "the resource
+  does not exist or is outside this token's projects". Do not retry with other
+  IDs, and do not conclude a resource was deleted: it may only be outside the
+  token.
+- A command that creates something without `--project` answers "Project ID is
+  required: pass --project with one of the token's projects". A limited token
+  has no default project: use an ID of `cubecli project list --json`.
+- A collaborator's token follows the organization setting: with it off, every
+  collaborator token answers 403 "Collaborator tokens are paused" until an
+  owner or admin turns it on again. Creating or widening a collaborator token
+  with it off answers "Creating tokens is allowed by an organization
+  administrator."
+- `cubecli ssh-key create` works with a limited token, and the token deletes
+  only the SSH keys its creator created.
+- Do not limit the token of software that manages floating IPs: those routes
+  are organization-wide.
 
 ## Other tools
 
