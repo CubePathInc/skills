@@ -221,8 +221,8 @@ after the token do not enter it. Never ask for the token's value.
   projects" means the token lacks the `account:read` scope, which gives the
   count.
 - A project outside the token answers 404, the same as one that does not exist;
-  organization-wide commands (billing, team, API tokens, floating IPs, the
-  organization's DNS and alerts, tickets) answer 403, and so do
+  organization-wide commands (billing, team, API tokens, floating IPs, alert
+  channels, tickets) answer 403, and so do
   `cubecli project create`, `update` and `delete`. cubecli adds "the resource
   does not exist or is outside this token's projects". Do not retry with other
   IDs, and do not conclude a resource was deleted: it may only be outside the
