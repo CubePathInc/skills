@@ -24,6 +24,7 @@ declare -a MAP=(
   "cubepath-dns-cdn:dns cdn"
   "cubepath-kubernetes:kubernetes"
   "cubepath-object-storage:objectstorage"
+  "cubepath-stream:stream"
 )
 
 for entry in "${MAP[@]}"; do

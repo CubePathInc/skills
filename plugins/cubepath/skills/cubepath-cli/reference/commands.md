@@ -40,6 +40,7 @@ Generated from the cubecli command tree with `cubecli docs markdown`. Do not edi
 - `snapshot`: Manage VPS snapshots
 - `spot`: Spot instances: interruptions, capacity and event rules
 - `ssh-key`: Manage SSH keys
+- `stream`: Manage CubePath Stream: video libraries, uploads, player and analytics
 - `transcoder`: Manage video transcoding jobs
 - `update`: Update CubeCLI to the latest version
 - `version`: Show CubeCLI version

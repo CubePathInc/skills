@@ -16,10 +16,11 @@ before anything destructive or billable, and wait for asynchronous operations.
 | [cubepath-dns-cdn](plugins/cubepath/skills/cubepath-dns-cdn/SKILL.md) | DNS zones and records, CDN zones, origins, rules, WAF, metrics |
 | [cubepath-kubernetes](plugins/cubepath/skills/cubepath-kubernetes/SKILL.md) | Managed Kubernetes clusters, node pools (including spot pools), addons, exposing services |
 | [cubepath-object-storage](plugins/cubepath/skills/cubepath-object-storage/SKILL.md) | S3-compatible buckets, access keys for S3 clients, replication, CDN delivery, usage and cost |
+| [cubepath-stream](plugins/cubepath/skills/cubepath-stream/SKILL.md) | CubePath Stream video on demand: libraries, uploads and encoding, embedding the player, subtitles, chapters, analytics and usage |
 
 ## Install
 
-You need [cubecli](https://github.com/CubePathInc/cubecli) 2.18.0 or later,
+You need [cubecli](https://github.com/CubePathInc/cubecli) 2.19.0 or later,
 logged in with `cubecli login`.
 
 ### Claude Code

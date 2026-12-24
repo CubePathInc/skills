@@ -6,7 +6,8 @@ description: Use cubecli, the CubePath Cloud command-line tool, to inspect and m
 # cubecli basics
 
 `cubecli` is the official CLI for CubePath Cloud (VPS, baremetal, private networks,
-NAT gateways, floating IPs, load balancers, DNS, CDN, Kubernetes, Object Storage).
+NAT gateways, floating IPs, load balancers, DNS, CDN, Kubernetes, Object Storage,
+Stream video on demand).
 Every other `cubepath-*` skill builds on the rules here.
 
 The exact commands and flags are in [reference/](reference/commands.md), generated
@@ -249,5 +250,7 @@ after the token do not enter it. Never ask for the token's value.
   several) and permissions. With several organizations, write permissions are
   not preselected: the user ticks them on the consent screen and each change
   applies to the organization the request names.
+- **Stream**: for video on demand (libraries, uploads, the embeddable player,
+  subtitles, analytics), see the `cubepath-stream` skill.
 - **Terraform**: for infrastructure the user wants versioned as code, see the
   `cubepath-terraform` skill.
