@@ -22,7 +22,7 @@ available for the organization, the user contacts support.
 - A **library** holds videos. Libraries and videos are identified by their
   **uuid**: take it from `library list` or `video list`, never guess it.
 - Behind each library CubePath keeps a **hidden storage bucket** (one per
-  organization, in the project of its first library) and a **hidden CDN zone**
+  project with Stream, in the project of the library) and a **hidden CDN zone**
   (one per library). They never show up in `cubecli objectstorage` or
   `cubecli cdn`, and you cannot and need not manage them. The files of the
   videos live in that bucket; the zone delivers them.
@@ -61,8 +61,10 @@ cubecli stream library show <library> --json | jq -r '.status'   # poll every 15
 cubecli stream library create "Promo" --protection public --resolutions 480,720,1080
 ```
 
-`--project` only counts for the **first** library; later ones follow it. Names
-are unique per organization, case-insensitive (409 otherwise).
+`--project` chooses the project of the library (required with a token limited
+to projects; default: the organization's first project). A library cannot be
+moved to another project later. Names are unique per organization,
+case-insensitive (409 otherwise).
 
 ### Signed or public
 
@@ -221,8 +223,8 @@ cubecli stream usage --from 2026-11 --to 2026-12 --json
   are never used to bill.
 - The window reaches back at most **30 days** (the data is kept 30 days). `--since`
   and `--until` take ISO 8601 or a span like `24h` / `7d`.
-- A token limited to some projects gets 403 on analytics (the numbers are the
-  organization's); a 503 means the statistics are temporarily unavailable, not
+- A token limited to some projects reads the analytics of the libraries in its
+  projects; a 503 means the statistics are temporarily unavailable, not
   zero views: retry later.
 - `usage` is per UTC month and library: encoding (videos, seconds of source),
   delivery (bytes, requests), and for the current month storage, videos and
