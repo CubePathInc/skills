@@ -91,4 +91,5 @@ one. Keys: `lang` (`auto`, `es`, `en`), `color` (`#rgb` or `#rrggbb`), `controls
 `settings`, `pip`, `airplay`, `cast`, `fullscreen`, each true or false),
 `controls_off`, `rates` (1-12 speeds from 0.25 to 4 in steps of 0.05, including 1)
 and `compact`. They apply to the embed page, not to the `<cubepath-player>`
-component on the user's own page.
+component on the user's own page; the component takes its settings from the
+`meta` of `cubecli stream video playback`, which already carries the saved ones.

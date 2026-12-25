@@ -288,12 +288,13 @@ an error page until it is.
 
 If the library has allowed domains, only those sites can show the player (a soft lock
 that browsers enforce). --component prints the <cubepath-player> web component
-instead, which plays the files straight from the CDN, so it only works for videos of
-a public library and counts no analytics.
+instead, filled in with the answer of "stream video playback". In a signed library
+that link expires: generate it on your server for each visit. The component counts
+no analytics.
 
 Usage: `cubecli stream video embed <library> <video> [flags]`
 
-- `--component`: Print the <cubepath-player> web component (public libraries only)
+- `--component`: Print the <cubepath-player> web component (see 'video playback')
 - `--height int`: iframe height in pixels (default 360)
 - `--width int`: iframe width in pixels (default 640)
 
@@ -303,6 +304,7 @@ Examples:
   cubecli stream video embed 7f3a... 91bc...
   cubecli stream video embed 7f3a... 91bc... --width 960 --height 540
   cubecli stream video embed 7f3a... 91bc... --component
+  cubecli stream video playback 7f3a... 91bc... --html
 ```
 
 ## `cubecli stream video import`
@@ -338,6 +340,39 @@ Usage: `cubecli stream video list <library> [flags]`
 - `--offset int`: Videos to skip
 - `--status string`: Only videos in this state: created, uploading, fetching, uploaded, encoding, ready or failed
 - `--trash`: List the videos in the trash instead
+
+## `cubecli stream video playback`
+
+Get the playback link of a video for the <cubepath-player> web component
+
+Ask the API for what the <cubepath-player> web component needs on your own page:
+the manifest URL, poster, storyboard and the player settings (meta). In a signed
+library the manifest URL carries a playback token that expires; in a public library
+there is no token and the link does not expire.
+
+--html prints the script and the <cubepath-player> element with the values escaped.
+Without it the command prints the manifest URL and when the link expires. --json
+prints the API answer as it is.
+
+Use it to try the component. On a real site your server calls the same route
+(GET /video/libraries/<library>/videos/<video>/playback, API key with video:read)
+for each visit and writes the answer into the page; do not paste an expiring link
+into a static page. The component sends no analytics. Only the first request for a
+quality list needs the token: chunks already loading keep working for up to about
+seven hours whatever --expires-in is.
+
+Usage: `cubecli stream video playback <library> <video> [flags]`
+
+- `--expires-in int`: Seconds the playback token is valid, 300 to 21600 (signed libraries) (default 21600)
+- `--html`: Print the <cubepath-player> element instead of the URL
+
+Examples:
+
+```
+  cubecli stream video playback 7f3a... 91bc...
+  cubecli stream video playback 7f3a... 91bc... --html
+  cubecli stream video playback 7f3a... 91bc... --expires-in 3600 --json
+```
 
 ## `cubecli stream video poster reset`
 

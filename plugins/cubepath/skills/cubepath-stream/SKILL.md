@@ -72,7 +72,7 @@ case-insensitive (409 otherwise).
 |---|---|---|
 | Files | Only reachable through the player page, with short-lived signed access | Served by the CDN zone as they are: anyone with a file URL can watch |
 | Use it for | Courses, paid or internal content | Marketing videos, anything already public |
-| Web component | Not possible | Possible |
+| Web component | Possible, fed by your server (the link expires) | Possible, no token |
 
 Switching to `public` exposes every video of the library, including future
 ones: explain that and get an explicit yes before `library update --protection public`
@@ -188,18 +188,44 @@ to create or renew, and the snippet holds no secret. The video must be `ready`;
 before that the iframe shows an error page. The player is responsive inside the
 iframe; give the iframe a 16:9 box (or the video's `width`/`height`).
 
-`--component` prints the `<cubepath-player>` web component instead:
+### Web component
+
+`--component` prints the `<cubepath-player>` web component instead. It asks the
+`playback` route for the manifest URL, poster, storyboard and player settings:
+
+```bash
+cubecli stream video playback <library> <video> --html       # the element, values escaped
+cubecli stream video playback <library> <video> --expires-in 3600 --json
+```
 
 ```html
 <script type="module" src="https://player.cubepath.stream/static/v1/cubepath-player.js"></script>
-<cubepath-player src="https://v-....cubecdn.io/<video>/<attempt>/master.m3u8"></cubepath-player>
+<cubepath-player src="https://..." poster="..." storyboard="..." meta="{&quot;v&quot;:1,...}"></cubepath-player>
 ```
 
-It plays the files straight from the CDN, so it works **only for videos of a
-public library** (cubecli refuses it for a signed one) and sends **no analytics**.
-Nothing signs its files, so anyone with their URL can watch; the allowed domains
-only limit which sites a browser lets read them. For anything private, use the
-iframe.
+- **Public library**: no token, the link never expires, and the same route gives
+  the right URL (`https://<zone>/<video>/<attempt>/master.m3u8`; do not build it by
+  hand, and the library is not part of the path).
+- **Signed library**: the `src` carries a playback token (`pt`) that expires at
+  `expires_at` (`--expires-in` 300 to 21600 seconds, default 6 h). The link is not
+  for pasting into a static page: **the user's server** calls
+  `GET /video/libraries/<library>/videos/<video>/playback` with an API key that has
+  `video:read`, on every visit, and writes `src`, `poster`, `storyboard` and `meta`
+  into the page (escape the JSON of `meta` as an HTML attribute, or assign
+  `element.meta = answer.meta` from JavaScript). Do not share one page between
+  users. `cubecli` is for trying it or for scripts, not for a site's page.
+- The token only gates asking for lists (manifest, qualities, subtitles, storyboard);
+  chunks already loading can go on for up to about 7 hours whatever `--expires-in`
+  is. Expired token with the page open: changing quality or asking subtitles fails.
+- 409 `video_not_ready` until the video is `ready`; 410 `video_gone` for a deleted
+  or removed one.
+- The component sends **no analytics** (only the iframe player does). The allowed
+  domains are a soft lock enforced where the browser calls `/hls/*` and the zone.
+- The user's content security policy needs `script-src https://player.cubepath.stream`,
+  `connect-src https://player.cubepath.stream` plus the delivery host,
+  `media-src blob:` and `worker-src blob:`.
+
+For anything the user wants hands-off, use the iframe: it signs the playback itself.
 
 When showing JSON output to the user, select fields with `jq` instead of pasting
 whole answers: in a **signed** library `poster_url` carries a signed token in its
@@ -218,7 +244,8 @@ cubecli stream usage --from 2026-11 --to 2026-12 --json
   (daily hashes, so a person on two days counts twice), time watched, startup
   p50/p95, rebuffer ratio, errors, top videos, countries, embedding sites and
   devices; per video also the qualities watched and a retention curve (`--json`).
-  The `<cubepath-player>` component on a customer's own page sends nothing, and
+  The `<cubepath-player>` component on a customer's own page sends nothing (even
+  with the `playback` route), and
   `?analytics=0` on the embed URL turns the beacons off. They can be forged and
   are never used to bill.
 - The window reaches back at most **30 days** (the data is kept 30 days). `--since`
