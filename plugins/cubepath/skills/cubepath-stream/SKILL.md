@@ -161,9 +161,17 @@ cubecli stream video list <library> --status failed --json | jq -r '.videos[] | 
 - `uploaded` for a long time: the encoding quota or the number of encodings at
   once is full, and the video starts when there is room. Do not upload it again.
 - `failed` with `error`: `unsupported_media` (not a video the encoder reads),
-  `download_failed` (an import URL), `source_too_large`, `timeout`,
-  `incomplete_output`, `encode_failed`, `canceled`, or for an upload
-  `size_mismatch` / `upload_failed`. For `encode_failed`, `timeout` or
+  `download_failed` (an import URL), `source_too_large` (long side over 8192
+  pixels or short side over 2160), `source_too_long` (over 4 hours),
+  `source_frame_rate_too_high` (more pixels per second than 8K at 120 fps),
+  `source_too_many_streams` (over 64 streams), `source_odd_dimensions` (odd width
+  or height: re-export with even sizes), `timeout`, `incomplete_output`,
+  `encode_failed`, `canceled`, or for an upload `size_mismatch` /
+  `upload_failed`. `video show` and `video wait` also print `error_message`, a
+  clear reason in the user's language: show it to the user, and treat a code that
+  is not in this list as a newer one and read the message. The `source_*` codes
+  are limits of the file: another file is needed, and a rejected source does not
+  use encoding minutes. For `encode_failed`, `timeout` or
   `incomplete_output` with the original stored, `stream video reencode` is worth
   one try (it counts against the encoding quota; confirm first). For
   `unsupported_media` or `download_failed`, the user needs another file or URL.
