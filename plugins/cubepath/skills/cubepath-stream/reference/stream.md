@@ -52,6 +52,9 @@ CDN prices.
 
 Usage: `cubecli stream library create <name> [flags]`
 
+- `--drm-systems stringSlice`: DRM systems with --drm: widevine,playready,fairplay (default all)
+- `--drm`: Encrypt the videos encoded from now on with DRM (needs the video_drm permission and signed protection; licenses have a cost)
+- `--no-drm`: Turn DRM off for the videos encoded from now on
 - `--protection string`: signed (player page only) or public (files served by the CDN) (default signed)
 - `--resolutions intSlice`: Qualities to encode: 240,360,480,720,1080,1440,2160 (default all)
 - `-p, --project int`: Project ID of the library (required with a token limited to projects; default: the organization's first project)
@@ -159,9 +162,16 @@ New qualities apply to the videos encoded from then on: nothing already encoded 
 encoded again (use "stream video reencode"). Switching to public makes the files
 of every video reachable by anyone who has their URL; it asks for confirmation.
 
+--drm turns on DRM (Widevine, PlayReady and FairPlay, or the ones in --drm-systems)
+for the videos encoded from then on; --no-drm turns it off. It needs the video_drm
+permission of the organization and signed protection. Every license has a cost.
+
 Usage: `cubecli stream library update <library> [flags]`
 
+- `--drm-systems stringSlice`: DRM systems with --drm: widevine,playready,fairplay (default all)
+- `--drm`: Encrypt the videos encoded from now on with DRM (needs the video_drm permission and signed protection; licenses have a cost)
 - `--name string`: New name
+- `--no-drm`: Turn DRM off for the videos encoded from now on
 - `--protection string`: signed or public
 - `--resolutions intSlice`: Qualities for the next encodings: 240,360,480,720,1080,1440,2160
 - `-f, --force`: Skip confirmation prompt

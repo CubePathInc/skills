@@ -79,6 +79,14 @@ ones: explain that and get an explicit yes before `library update --protection p
 (it asks for confirmation; add `-f` only after the user agrees). Switching back
 to `signed` makes the files private again.
 
+### DRM (only with the permission)
+
+`--drm` on `library create` or `library update` encrypts the videos encoded from then on (Widevine, PlayReady and
+FairPlay; narrow it with `--drm-systems widevine,playready`); `--no-drm` turns it off. It needs the `video_drm`
+permission of the organization and `signed` protection, and every license has a cost, so say that before turning it
+on. Videos already encoded stay as they are (`stream video reencode` redoes one). If the API answers that the plan or
+permission is missing, tell the user to contact CubePath: do not retry or look for another way.
+
 ### Allowed domains
 
 ```bash
