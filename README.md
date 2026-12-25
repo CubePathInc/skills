@@ -20,7 +20,7 @@ before anything destructive or billable, and wait for asynchronous operations.
 
 ## Install
 
-You need [cubecli](https://github.com/CubePathInc/cubecli) 2.19.0 or later,
+You need [cubecli](https://github.com/CubePathInc/cubecli) 2.20.0 or later,
 logged in with `cubecli login`.
 
 ### Claude Code
